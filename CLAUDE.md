@@ -100,6 +100,10 @@ python tools/test/smoke.py sky.html   # one page
 ```
 Screenshots land in `tools/test/shots/` (git-ignored) — look at them after UI changes.
 
+Home page card pictures (`tex/cards/*.jpg`, 720×360) are real screenshots made by
+`python tools/shots/cards.py` (or `... cards.py sky` for one). Re-run it when a page's look changes;
+crop boxes and page states are listed at the top of the script.
+
 ## Gotchas
 - `ui.css` must stay the last stylesheet in `<head>`; it overrides page CSS by order.
 - Page-specific media queries can be overridden by `ui.css` — don't set font-size/padding there for
