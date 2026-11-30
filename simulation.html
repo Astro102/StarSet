@@ -1182,6 +1182,11 @@ const CRAFT=[
    type:'Spacecraft · en route to Jupiter', status:'Cruising to Jupiter (arrives 2030)',
    desc:'NASA’s largest planetary spacecraft, on its way to Jupiter’s moon Europa. It uses gravity assists from Mars (2025) and Earth (Dec 2026) to reach Jupiter in 2030.',
    fact:'Its solar arrays span over 30 metres — wider than a basketball court is long.' },
+ { key:'mangalyaan', name:'Mangalyaan (Mars Orbiter Mission)', color:'#ff9f6e', launch:'2013-11-05',
+   legs:[['earth','2013-11-05'],['mars','2014-09-24']], arriveAt:'mars', isro:true,
+   type:'Spacecraft · ISRO · Mars orbiter', status:'Orbited Mars 2014–2022; contact lost in April 2022',
+   desc:'India’s first mission to another planet. Launched on 5 November 2013 on a PSLV rocket, it reached Mars orbit on 24 September 2014 after about 300 days in space — making India the first country to reach Mars orbit on its very first attempt.',
+   fact:'Planned for about six months, it kept working for nearly eight years, and its colour camera made a full atlas of Mars.' },
 ];
 const SPECIAL=[
  { key:'parker', name:'Parker Solar Probe', color:'#ffb36b', launch:'2018-08-12', el:{a:.3891,e:.882,i:3.4,node:76,peri:-60,M:0,epochJD:2460668.995},
@@ -1192,6 +1197,14 @@ const SPECIAL=[
    type:'Space telescope · Sun–Earth L2', status:'Observing from 1.5 million km beyond Earth',
    desc:'The largest space telescope ever launched. It sits near the Sun–Earth L2 point, about 1.5 million km from Earth on the side away from the Sun, keeping its giant sunshield between it and the Sun, Earth and Moon.',
    fact:'Its golden mirror is 6.5 metres across, made of 18 hexagonal segments. (Distance from Earth is exaggerated here so you can see it.)' },
+ { key:'chandrayaan3', name:'Chandrayaan-3', color:'#ffcf6e', launch:'2023-07-14', loi:'2023-08-05', land:'2023-08-23T12:33:00Z', site:{lat:-69.373,lon:32.319}, isro:true,
+   type:'Spacecraft · ISRO · Moon lander', status:'Vikram lander resting at Shiv Shakti point, near the Moon’s south pole',
+   desc:'Launched on 14 July 2023 on an LVM3 rocket, it entered lunar orbit on 5 August. On 23 August 2023 at 6:03 pm IST the Vikram lander touched down at 69.4°S — the first landing near the Moon’s south pole — making India the fourth country to land softly on the Moon. The Pragyan rover then drove about 100 metres.',
+   fact:'The landing spot is named Shiv Shakti point, and 23 August is now India’s National Space Day.' },
+ { key:'adityal1', name:'Aditya-L1', color:'#ffd88a', launch:'2023-09-02', hoi:'2024-01-06T10:30:00Z', isro:true,
+   type:'Solar observatory · ISRO · Sun–Earth L1', status:'Watching the Sun non-stop from a halo orbit around L1',
+   desc:'India’s first space-based solar observatory, launched on 2 September 2023 on PSLV-C57. It sits near the Sun–Earth L1 point, about 1.5 million km from Earth towards the Sun, where it has an unbroken view of the Sun with seven instruments.',
+   fact:'Its halo orbit around L1 takes about 178 days per loop. (Distance from Earth is exaggerated here so you can see it.)' },
 ];
 const COMETS=[
  { key:'halley', name:'Halley’s Comet', color:'#bfe3ff', el:{a:17.83,e:.96714,i:162.26,node:58.42,peri:111.33}, T:'1986-02-09',
@@ -1230,12 +1243,12 @@ const craftObjs=[];
 function glowSprite(color,size){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:craftGlow,color:new THREE.Color(color),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})); s.scale.setScalar(size); return s; }
 const craftGlow=glowTexture('rgba(255,255,255,1)','rgba(255,255,255,.25)');
 function buildCraft(c){
-  const group=new THREE.Group(); scene.add(group);
+  const group=new THREE.Group(); scene.add(group); if(c.key==='chandrayaan3') group.scale.setScalar(.12);   // it sits on the Moon: keep the marker small
   const core=glowSprite(c.color,1.1); group.add(core);
   const body=new THREE.Mesh(new THREE.OctahedronGeometry(.07,0),new THREE.MeshBasicMaterial({color:c.color})); group.add(body);
   const hit=new THREE.Mesh(new THREE.SphereGeometry(1.4,10,6),hitMat); group.add(hit);
   let line=null;
-  if(c.legs){ const t0=dayOf(c.launch), t1=Math.max(dayOf('2032-01-01'),t0+1), N=700, P=[], times=[];
+  if(c.legs){ const t0=dayOf(c.launch), t1=c.arriveAt&&dayOf(c.legs[c.legs.length-1][1])<dayOf('2032-01-01')? dayOf(c.legs[c.legs.length-1][1]) : Math.max(dayOf('2032-01-01'),t0+1), N=700, P=[], times=[];
     for(let k=0;k<=N;k++){ const d=t0+(t1-t0)*Math.pow(k/N,1.6); const p=craftAU(c,d); if(p){ P.push(toScene(p)); times.push(d); } }
     line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(P),new THREE.LineBasicMaterial({color:new THREE.Color(c.color),transparent:true,opacity:.55}));
     line.userData.times=times; scene.add(line); orbitLines.push(line); }
@@ -1273,8 +1286,22 @@ function updateSmallBodies(d){
       const c=b.data;
       if(c.key==='jwst'){ const e=bodies.find(x=>x.data.key==='earth'); const ep=e.group.position; const dir=ep.clone().normalize();
         b.group.position.copy(ep).addScaledVector(dir,e.size*3.4); b.group.visible=d>=dayOf(c.launch); continue; }
+      if(c.key==='adityal1'){ const e=bodies.find(x=>x.data.key==='earth'); const ep=e.group.position, dir=ep.clone().normalize();
+        const t0=dayOf(c.launch), t1=dayOf(c.hoi), k=THREE.MathUtils.clamp((d-t0)/(t1-t0),0,1), f=1-Math.pow(1-k,2);   // cruise to L1, then hold
+        const wob=d>t1? Math.sin((d-t1)/178*Math.PI*2)*e.size*.5 : 0;                                                    // the halo loop, every ~178 days
+        b.group.position.copy(ep).addScaledVector(dir,-e.size*(1.2+2.2*f)); b.group.position.y+=wob;
+        b.group.visible=d>=t0; continue; }
+      if(c.key==='chandrayaan3'){ const e=bodies.find(x=>x.data.key==='earth'), m=bodies.find(x=>x.data.key==='moon'); if(!e||!m){ b.group.visible=false; continue; }
+        const t0=dayOf(c.launch), tl=dayOf(c.loi), tL=dayOf(c.land); b.group.visible=d>=t0;
+        m.mesh.updateWorldMatrix(true,false); const mp=m.mesh.getWorldPosition(new THREE.Vector3()), R=m.mesh.geometry.parameters.radius;
+        if(d>=tL){ const ph=(c.site.lon+180)*DEG, th=(90-c.site.lat)*DEG;                           // a point on the Moon's map: lat/lon → sphere
+          b.group.position.copy(m.mesh.localToWorld(new THREE.Vector3(-Math.cos(ph)*Math.sin(th),Math.cos(th),Math.sin(ph)*Math.sin(th)).multiplyScalar(R*1.03))); }
+        else if(d>=tl){ const a=(d-tl)*2*Math.PI*6; b.group.position.copy(mp).add(new THREE.Vector3(Math.cos(a),.25,Math.sin(a)).multiplyScalar(m.size*.9)); }   // lunar orbit
+        else { const k=THREE.MathUtils.clamp((d-t0)/(tl-t0),0,1), ep=e.group.position; b.group.position.copy(ep).lerp(mp,k*k).add(new THREE.Vector3(0,Math.sin(k*Math.PI)*e.size*.8,0)); }
+        continue; }
       let p; if(c.el){ const M=((d-(c.el.epochJD-J2000_JD))/(365.256*Math.pow(c.el.a,1.5)))%1*Math.PI*2; p=keplerM2(c.el,M); } else p=craftAU(c,d);
       b.group.visible=!!p&&d>=dayOf(c.launch); if(p){ b.group.position.copy(toScene(p)); b.au=p; }
+      if(p&&c.arriveAt&&d>dayOf(c.legs[c.legs.length-1][1])){ const pl=bodies.find(x=>x.data.key===c.arriveAt); if(pl){ const a=d*.9; b.group.position.copy(pl.group.position).add(new THREE.Vector3(Math.cos(a),.35,-Math.sin(a)).multiplyScalar(pl.size*1.9)); } }   // in orbit around the planet it reached
       if(b.line&&b.line.userData.times){ const T=b.line.userData.times; let i=0; while(i<T.length&&T[i]<=d) i++; b.line.geometry.setDrawRange(0,Math.max(0,i)); }
       if(b.line&&c.el) b.line.visible=b.group.visible&&$('tgOrbits').checked;
     } else if(b.kind==='comet'){
@@ -1314,7 +1341,7 @@ const steps=[
   ['Seeding Kuiper belt · 1,500 bodies', ()=>buildBeltBody(BELTS[1], buildBelt(1500,30,50,7,0x7f93a6,.12,.4))],
   ...DWARFS.map(d=>[`Plotting dwarf planet · ${d.name}`, ()=>buildDwarf(d)]),
   ['Placing Charon in orbit of Pluto', ()=>buildCharon(bodies.find(b=>b.data.key==='pluto'))],
-  ['Plotting spacecraft · Voyager 1 & 2, New Horizons, Parker, Webb, Europa Clipper', ()=>{ CRAFT.forEach(buildCraft); SPECIAL.forEach(buildCraft); }],
+  ['Plotting spacecraft · Voyager 1 & 2, New Horizons, Parker, Webb, Europa Clipper, Mangalyaan, Chandrayaan-3, Aditya-L1', ()=>{ CRAFT.forEach(buildCraft); SPECIAL.forEach(buildCraft); }],
   ['Tracking comets · Halley, Encke, 67P, Hale–Bopp', ()=>COMETS.forEach(buildComet)],
   ...['mars','jupiter','saturn','uranus','neptune','eris'].map(pk=>[`Placing moons of ${pk[0].toUpperCase()+pk.slice(1)} · ${SATS.filter(m=>m.parent===pk).map(m=>m.name).join(', ')}`, ()=>SATS.filter(m=>m.parent===pk).forEach(buildSatellite)]),
   ['Loading NASA fact-sheet telemetry', buildUI],
@@ -1401,8 +1428,10 @@ function showTelemetry(b){
       ['Eccentricity', d.ecc],['Inclination', d.i+'°'],['Known moons', d.moons],['Status','Dwarf planet (IAU 2006)']);
   } else if(b.kind==='craft'){
     const r=b.au?b.au.length():null;
-    rows=[['Launched',fmtDay(dayOf(d.launch))],['Status',d.status]];
+    rows=[['Launched',fmtDay(dayOf(d.launch))],['Status',d.key==='chandrayaan3'&&simDays<dayOf(d.loi)?'On its way to the Moon':d.key==='chandrayaan3'&&simDays<dayOf(d.land)?'Orbiting the Moon, getting ready to land':d.status]];
     if(d.key==='jwst') rows.push(['Distance from Earth','≈ 1.5 million km'],['Location','Sun–Earth L2 point']);
+    else if(d.key==='adityal1') rows.push(['Distance from Earth','≈ 1.5 million km (towards the Sun)'],['Location','Sun–Earth L1 point'],['Halo orbit','about 178 days per loop'],['Reached L1','6 Jan 2024']);
+    else if(d.key==='chandrayaan3') rows.push(simDays<dayOf(d.land)?['Lands on','23 Aug 2023 · 6:03 pm IST']:['Landed','23 Aug 2023 · 6:03 pm IST'],['Landing site','Shiv Shakti point · 69.37°S 32.32°E'],['Rover drive','about 100 m'],['Rocket','LVM3']);
     else if(r!=null) rows.push(['Distance from Sun',fmt(r,r<2?3:1)+' AU'],['Light time from Sun', r*AU_KM/LIGHT_KMS<3600? fmt(r*AU_KM/LIGHT_KMS/60,1)+' min' : fmt(r*AU_KM/LIGHT_KMS/3600,1)+' hours']);
     if(d.legs) rows.push(['Route', d.legs.map(l=>l[0]==='@arrokoth'?'Arrokoth':l[0][0].toUpperCase()+l[0].slice(1)).filter((x,i,a)=>i===0||x!==a[i-1]||i>0).join(' → ')]);
     if(d.v) rows.push(['Moving away at','≈ '+d.v+' AU / year']);
@@ -1447,7 +1476,7 @@ function updateLive(){
   tags[3].textContent = focused.kind==='belt'? d.orbitTag : 'Orbit progress';
   if(focused.kind==='belt'){ $('lSun').textContent=d.range; $('lEarth').textContent='—'; $('lLight').textContent=d.light; $('lOrbit').textContent=d.orbit; return; }
   if(focused.kind==='craft'||focused.kind==='comet'){
-    const p=focused.au; if(!p||focused.data.key==='jwst'){ const e=realPos('earth',simDays); $('lSun').textContent=fmt(e.length(),3)+' AU'; $('lEarth').textContent='≈ 0.01 AU'; $('lLight').textContent='8 min 20 s'; $('lOrbit').textContent='—'; return; }
+    const p=focused.au; if(!p||focused.data.key==='jwst'||focused.data.key==='adityal1'||focused.data.key==='chandrayaan3'){ const e=realPos('earth',simDays); $('lSun').textContent=fmt(e.length(),3)+' AU'; $('lEarth').textContent=focused.data.key==='chandrayaan3'?'≈ 384,400 km':'≈ 0.01 AU'; $('lLight').textContent='8 min 20 s'; $('lOrbit').textContent='—'; return; }
     dSun=p.length(); dEarth=p.distanceTo(earth);
     $('lSun').textContent=fmt(dSun,dSun>10?1:3)+' AU'; $('lEarth').textContent=fmt(dEarth,dEarth>10?1:3)+' AU';
     const secs=dSun*AU_KM/LIGHT_KMS; $('lLight').textContent=secs<3600? `${Math.floor(secs/60)} min ${Math.round(secs%60)} s` : `${fmt(secs/3600,1)} hours`;
@@ -1483,7 +1512,7 @@ function focusBody(b,opt={}){
   if(window.StarSet&&b&&b.data) StarSet.stamp(b.data.key);
   focused=b; previewBody=null; if(b._grp&&b._grp._open) b._grp._open(); bodies.forEach(x=>{ x.btn&&x.btn.classList.toggle('active',x===b); x.label&&x.label.classList.toggle('active',x===b); });
   b.group.getWorldPosition(tmpV);
-  let dist = b.kind==='sun'? 32 : b.kind==='belt'? b.data.view : b.kind==='craft'? 7 : b.kind==='comet'? 11 : Math.max(b.size*6, b.size<.3? .9 : 3) + (b.data.key==='saturn'?6:0);
+  let dist = b.kind==='sun'? 32 : b.kind==='belt'? b.data.view : b.kind==='craft'? (b.data.key==='chandrayaan3'? 2.2 : 7) : b.kind==='comet'? 11 : Math.max(b.size*6, b.size<.3? .9 : 3) + (b.data.key==='saturn'?6:0);
   const moonR=bodies.filter(x=>x.parent===b).reduce((m,x)=>Math.max(m,x.r||0),0);
   if(moonR && (b.kind==='planet'||b.kind==='dwarf')) dist=Math.min(Math.max(dist, moonR*1.45), Math.max(b.size*15,dist));
   belts.forEach(x=>x.inst.material.emissive.setHex(b.kind==='belt'&&b.belt===x?0x3a2a14:0));
@@ -1495,12 +1524,15 @@ function focusBody(b,opt={}){
     if(b.kind==='comet'||opt.side) dir.copy(side).multiplyScalar(.95).addScaledVector(sunward,.3).add(new THREE.Vector3(0,.35,0)).normalize();   // side-on so the tail is visible
     else dir.copy(sunward).multiplyScalar(.8).addScaledVector(side,.45).add(new THREE.Vector3(0,moonR?.62:.32,0)).normalize();
   }
+  if(b.data.key==='chandrayaan3'&&simDays>=dayOf(b.data.land)){   // look straight down at the landing site, a little from the sunny side
+    const m=bodies.find(x=>x.data.key==='moon'); if(m){ const n=tmpV.clone().sub(m.mesh.getWorldPosition(new THREE.Vector3())).normalize(); dir.copy(n).multiplyScalar(.85).addScaledVector(tmpV.clone().negate().normalize(),.35).normalize(); } }
   zoomGoal=null; flight={ t:0, fromOffset:camera.position.clone().sub(controls.target), fromTarget:controls.target.clone(), toOffset:dir.multiplyScalar(dist) };
   showTelemetry(b); updateLive(); hint.style.opacity=0; showSystem(b.parent||b); $('bCur').textContent='● '+b.data.name;
 }
 const isMoonBody=b=>b.kind==='moon'||b.kind==='charon'||b.kind==='sat';
 function isShown(o){ for(let p=o;p;p=p.parent) if(p.visible===false) return false; return true; }
 function showSystem(sys){
+  if(sys&&sys.data&&sys.data.key==='chandrayaan3') sys=bodies.find(x=>x.data&&x.data.key==='earth')||sys;
   const on=$('tgOrbits').checked;
   for(const x of bodies){
     if(isMoonBody(x)){ const vis=!!sys&&x.parent===sys; x.group.visible=vis; if(x.line) x.line.visible=on&&vis;
@@ -1866,6 +1898,15 @@ const TOURS={
   {focus:'uranus', date:'1986-01-24', head:'Uranus · January 1986', text:'The first — and still only — visit to Uranus. It discovered 10 new moons and two new rings.'},
   {focus:'neptune', date:'1989-08-25', head:'Neptune · August 1989', text:'The first look at Neptune and its moon Triton, with its nitrogen geysers. Neptune then bent Voyager’s path sharply downward.'},
   {focus:'voyager2', date:'now', head:'Today', text:'Voyager 2 is now in interstellar space, still sending data home across about <b>140 AU</b> — the signal takes nearly 20 hours to reach us.'} ]},
+ isro:{ icon:'🚀', title:'India in space', blurb:'Mangalyaan, Chandrayaan-3 and Aditya-L1 — ISRO’s journeys beyond Earth.', steps:[
+  {focus:'mangalyaan', date:'2013-11-10', speed:'30.4375', head:'Mangalyaan · November 2013', text:'India’s first mission to another planet lifted off on 5 November 2013 on a PSLV rocket. Watch its path to Mars draw as time runs at a month per second.'},
+  {focus:'mars', date:'2014-09-24', speed:'pause', head:'Mars orbit · 24 September 2014', text:'After about 300 days in space, Mangalyaan entered orbit around Mars. India became the <b>first country to reach Mars orbit on its very first attempt</b>.'},
+  {focus:'mangalyaan', date:'2022-04-15', speed:'pause', head:'Eight years at Mars', text:'Planned for about six months, it kept working for nearly <b>eight years</b>, mapping Mars with its colour camera, until contact was lost in April 2022.'},
+  {focus:'chandrayaan3', date:'2023-07-14', speed:'1', head:'Chandrayaan-3 · July 2023', text:'Launched on 14 July 2023 on an LVM3 rocket. It circled Earth, raising its orbit step by step, then crossed to the Moon and entered lunar orbit on 5 August.'},
+  {focus:'chandrayaan3', date:'2023-08-24', speed:'pause', head:'Landing · 23 August 2023', text:'At 6:03 pm IST the Vikram lander touched down at <b>69.4°S</b> — the first landing near the Moon’s south pole. India became the fourth country to land softly on the Moon. The spot is now <b>Shiv Shakti point</b>, and 23 August is National Space Day.'},
+  {focus:'adityal1', date:'2023-09-03', speed:'7', head:'Aditya-L1 · September 2023', text:'Just ten days later, India’s first solar observatory lifted off on PSLV-C57, heading for a point <b>1.5 million km</b> away, towards the Sun.'},
+  {focus:'adityal1', date:'2024-01-07', speed:'pause', head:'Halo orbit at L1 · 6 January 2024', text:'At the Sun–Earth L1 point the pulls of the Sun and Earth balance. Aditya-L1 loops around it every <b>178 days</b>, watching the Sun non-stop with seven instruments.'},
+  {view:'overview', date:'now', speed:'7', head:'India in space today', text:'Aditya-L1 is still watching the Sun, Chandrayaan-3’s lander rests at Shiv Shakti point, and Mangalyaan still circles Mars, silent. Which mission would you build next?'} ]},
 };
 let tour=null, tourAuto=false, tourT=0, infoWasMin=false;
 const I18=window.TOUR_I18N||{langs:{en:{name:'English',voice:'en'}},ui:{},tours:{}};
@@ -1953,7 +1994,8 @@ function tickTour(dt){ if(!tour||!tourAuto||flight) return; tourT+=dt; const st=
 function handleHash(){
   /* one part or several joined with & — e.g. #saturn&t=2030-08-02,hour (what the Share button makes) */
   const raw=decodeURIComponent(location.hash.slice(1)).toLowerCase(); if(!raw) return; let clear=false;
-  for(const h of raw.split('&')){
+  const parts=raw.split('&'); parts.sort((x,y)=>(y.startsWith('t=')?1:0)-(x.startsWith('t=')?1:0));   // set the date first, then focus
+  for(const h of parts){
     if(h.startsWith('t=')){ const o={}; h.slice(2).split(',').forEach(x=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(x)) o.date=x; else if(['sec','min','hour','day','week','month','year','decade','century'].includes(x)) o.speed=x; else o.action=x; });
       window.__starsetChat.time(o); clear=true; continue; }
     if(h==='quiz'){ openQuiz(); continue; }

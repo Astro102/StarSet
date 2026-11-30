@@ -15,6 +15,7 @@ const ALIAS={ sun:['sun','surya','suraj','sooraj','सूर्य','सूर�
   pluto:['pluto','प्लूटो'], ceres:['ceres'], eris:['eris'], haumea:['haumea'], makemake:['makemake'], charon:['charon'],
   voyager1:['voyager 1','voyager1','voyager one'], voyager2:['voyager 2','voyager2'], newhorizons:['new horizons','newhorizons'], clipper:['europa clipper','clipper'],
   parker:['parker','parker solar probe'], jwst:['jwst','james webb','webb telescope','webb'], halley:['halley','halleys','halleys comet'], encke:['encke'], '67p':['67p','churyumov'], halebopp:['hale bopp','halebopp'] };
+Object.assign(ALIAS,{ mangalyaan:['mangalyaan','mangalyan','mars orbiter mission','mangalyaan mars orbiter mission','मंगलयान'], chandrayaan3:['chandrayaan 3','chandrayaan3','chandrayaan','chandrayan','vikram lander','pragyan','shiv shakti','चंद्रयान'], adityal1:['aditya l1','aditya','adityal1','आदित्य'] });
 for(const b of KB){ if(!ALIAS[b.key]) ALIAS[b.key]=[b.name.toLowerCase()]; }
 const ALIAS_LIST=Object.entries(ALIAS).flatMap(([k,ns])=>ns.map(n=>[norm(n).trim(),k])).sort((a,b)=>b[0].length-a[0].length);
 function bodiesIn(t){ const found=[]; let s=t;     // longest names first, then reported in sentence order

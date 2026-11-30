@@ -78,6 +78,9 @@ fuller nav (inline search box, soundtrack button).
 ## Deep links & hooks (other pages and Astro rely on these)
 - `simulation.html#saturn`, `#truescale`, `#quiz`, `#tours`, `#tour-grand`, `#t=2030-08-02,hour[,pause]`,
   combined with `&`: `#jupiter&t=2030-08-02,hour` (what the Share button makes).
+  The date part is always applied before the focus. ISRO keys: `#mangalyaan`, `#chandrayaan3`, `#adityal1`;
+  tour `#tour-isro` ("India in space", Hindi in tours-i18n.js). Chandrayaan-3 sits on the Moon at 69.37°S 32.32°E
+  after 23 Aug 2023; focusing it counts as the Earth system so the Moon is shown.
 - `sky.html#find=Orion`, `sky.html#panchang`, `sky.html#at=2027-10-18T14:40:00Z&find=Moon`; `planets.html#neptune`.
 - localStorage keys (all `starset.*`): `loc` (city, shared by home/sky/eclipse), `passport`, `lesson`,
   `music`, `fx`, `lang`, `astro`, plus per-page UI state.
