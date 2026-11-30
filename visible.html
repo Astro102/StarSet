@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can I see tonight? Light pollution where you are · StarSet</title>
+<meta name="description" content="How dark is your sky? StarSet estimates light pollution (Bortle scale) for any place on Earth from NASA night lights, then tells you which planets, stars and wonders you can really see tonight.">
+<meta name="theme-color" content="#04060d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060d;--panel:rgba(13,19,34,.72);--line:rgba(150,190,235,.16);--line2:rgba(150,190,235,.32);--action:#ffb547;--data:#5fd8ff;--text:#eef3f9;--muted:#a3b1c4;--r2:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{color:var(--text);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:radial-gradient(60% 40% at 80% 0%,rgba(255,150,60,.08),transparent 70%),radial-gradient(50% 40% at 0% 30%,rgba(60,110,200,.10),transparent 70%),var(--bg);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--data)}
+.hero{padding:44px 0 22px;display:flex;flex-direction:column;gap:12px}
+.hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.02em;max-width:820px}
+.hero h1 em{font-style:normal;color:var(--action)}
+.hero p{color:#c7d3e2;font-size:18px;max-width:720px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0 26px}
+.bar select{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#0b1120;color:var(--text);font:15px Inter,sans-serif;max-width:240px}
+.bar .sp{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#cfd9e6;font:500 14px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed="true"]{background:rgba(95,216,255,.16);border-color:rgba(95,216,255,.55);color:#8fe4ff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);backdrop-filter:blur(6px)}
+.next{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;padding:30px;margin-bottom:28px;align-items:center}
+.next .when{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:6px 0 10px}
+.next h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;letter-spacing:-.015em;line-height:1.1}
+.hi{color:var(--muted);font-size:18px;font-weight:500}
+.date{font-size:18px;font-weight:600}
+.cd{font-size:13px;font-weight:600;color:#1b1100;background:var(--action);border-radius:999px;padding:3px 10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.fact{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.fact b{display:block;font-size:19px;font-variant-numeric:tabular-nums} .fact span{display:block;font-size:13px;color:var(--muted)}
+.why{color:#c7d3e2;font-size:15px;line-height:1.6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--action);border-color:var(--action);color:#1b1100}
+.art{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.art svg{width:min(240px,60vw);height:auto;filter:drop-shadow(0 0 30px rgba(200,210,255,.12))}
+.art small{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fc{padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px}
+.fc .top{display:flex;gap:14px;align-items:center}
+.fc .top svg{width:52px;height:52px;flex:none}
+.fc h3{font-size:18px;font-weight:700;line-height:1.2} .fc .hi{font-size:14px}
+.fc .d{font-size:14px;font-weight:600;color:#dfe7f1} .fc .d i{font-style:normal;color:var(--muted);font-weight:500}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#c7d3e2}
+.fc ul li b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.fc .lnk{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:6px}
+.fc .lnk a,.fc .lnk button{font:600 13px Inter,sans-serif;color:var(--data);background:none;border:0;cursor:pointer;text-decoration:none;padding:6px 0}
+.fc .lnk a:hover,.fc .lnk button:hover{text-decoration:underline}
+.cres{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}
+.cres div{display:flex;gap:10px;align-items:center;font-size:14px;color:#c7d3e2}
+.cres i{flex:none;width:10px;height:10px;border-radius:50%}
+details{margin:36px 0 0;padding:20px 22px}
+details summary{cursor:pointer;font-weight:600;font-size:16px}
+details p{color:#c7d3e2;font-size:15px;margin-top:10px;max-width:860px}
+.foot{color:var(--muted);font-size:13px;margin:26px 0 90px}
+.empty{color:var(--muted);padding:24px 0}
+.skel{height:200px;border-radius:var(--r2);background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.08),rgba(255,255,255,.03));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (max-width:980px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .next{grid-template-columns:minmax(0,1fr)} .art{order:-1} .art svg{width:150px} }
+@media (max-width:600px){ .wrap{padding:0 16px} .grid{grid-template-columns:minmax(0,1fr)} .next{padding:20px} .hero{padding-top:28px} .hero p{font-size:16px} .bar select{max-width:100%;flex:1 1 200px} }
+@media (prefers-reduced-motion:reduce){ .skel{animation:none} }
+
+.sky{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;padding:28px;margin-bottom:22px;align-items:start}
+.bnum{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.bnum b{font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bnum span{font-size:20px;font-weight:700}
+.bnum small{color:var(--muted);font-size:15px;font-weight:500}
+.btxt{color:#c7d3e2;font-size:15px;margin:6px 0 14px}
+.scale{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:4px 0 6px}
+.scale i{height:10px;border-radius:3px;opacity:.45}
+.scale i.on{opacity:1;outline:2px solid #fff;outline-offset:1px}
+.scl{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.src{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;color:var(--muted);font-size:13px;margin-top:14px}
+.src .tagp{padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:#cfd9e6;background:rgba(255,255,255,.03)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp figure{display:flex;flex-direction:column;gap:6px;align-items:center}
+.cmp svg{width:100%;height:auto;border-radius:12px;background:radial-gradient(120% 90% at 50% 110%,var(--glow,#0a1222),#03050b 70%);border:1px solid var(--line)}
+.cmp figcaption{font-size:13px;color:var(--muted);text-align:center} .cmp figcaption b{color:#fff;font-weight:600}
+.panel{padding:22px 24px;margin-bottom:22px}
+.panel h3{font-size:19px;font-weight:700;margin-bottom:4px} .panel p.sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pick{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.02);color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer;text-align:center}
+.pick svg{width:100%;height:auto;border-radius:9px}
+.pick small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.pick[aria-pressed="true"]{border-color:rgba(95,216,255,.7);background:rgba(95,216,255,.10)}
+.test{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:center}
+.test svg{width:100%;height:auto;border-radius:14px;background:#03050b;border:1px solid var(--line)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts button{min-height:44px;text-align:left;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);font:500 14px Inter,sans-serif;cursor:pointer}
+.opts button:hover{border-color:rgba(95,216,255,.6)}
+.opts button b{font-weight:700}
+.note{color:#c7d3e2;font-size:14px;margin-top:10px}
+.wx{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:#c7d3e2;font-size:14px;margin:0 0 18px}
+.wx b{color:#fff}
+.clb{display:flex;gap:2px;align-items:flex-end;height:26px}
+.clb i{width:6px;border-radius:2px 2px 0 0;background:#8fa2bb}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.col{padding:18px}
+.col h3{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:10px}
+.col h3 i{width:12px;height:12px;border-radius:50%}
+.col h3 small{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px}
+.it{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.it .ic{flex:none;width:26px;height:26px;display:grid;place-items:center}
+.it .tx{min-width:0;flex:1}
+.it b{font-weight:600} .it .k{color:var(--muted);font-size:13px}
+.it .w{font-size:13px;color:#c7d3e2;margin-top:2px}
+.it a{font:600 13px Inter,sans-serif;color:var(--data);text-decoration:none;white-space:nowrap;padding:4px 0}
+.it a:hover{text-decoration:underline}
+.stars{padding:18px;margin-top:16px}
+.stars h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.sl{display:flex;flex-wrap:wrap;gap:6px}
+.sl span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:#c7d3e2}
+.sl span.easy{border-color:rgba(110,231,160,.45);color:#d8f7e5}
+.sl span.try{border-color:rgba(255,181,71,.5);color:#ffe2b3}
+.sl span.no{opacity:.55;text-decoration:line-through}
+.e-easy{background:#6ee7a0}.e-try{background:#ffb547}.e-no{background:#5b6678}
+@media (max-width:980px){ .sky{grid-template-columns:minmax(0,1fr)} .cols{grid-template-columns:minmax(0,1fr)} .picks{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:600px){ .sky{padding:20px} .test{grid-template-columns:minmax(0,1fr)} .test svg{max-width:260px;margin:0 auto} .picks{grid-template-columns:repeat(2,minmax(0,1fr))} .panel{padding:18px} }
+</style>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"*.html"},"eagerness":"moderate"}]}</script>
+<script src="perf.js" defer></script>
+<script src="chat.js" defer></script>
+<script src="site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js" defer></script>
+<script src="sky-data.js" defer></script>
+<script src="skyglow.js" defer></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="has-ssn ssn-pad">
+<header class="ssn" id="ssn">
+  <a class="ssn-logo" href="index.html" aria-label="StarSet home"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="5" fill="#ffb547"/><ellipse cx="14" cy="14" rx="12.5" ry="5" fill="none" stroke="#5fd8ff" stroke-width="1.4" transform="rotate(-25 14 14)"/></svg><span>StarSet</span></a>
+  <span class="ssn-page"><i aria-hidden="true">/</i>What can I see?</span>
+  <nav class="ssn-links" aria-label="Main"><button class="ssn-ex" type="button" aria-expanded="false" aria-controls="ssnPanel">Explore <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="sky.html">Night Sky</a><a href="planets.html">Planets</a><a href="index.html#learn">Learn</a></nav>
+  <span class="ssn-gap"></span>
+  <button class="ssn-search" type="button" aria-label="Search StarSet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+  <a class="btn pri ssn-launch" href="simulation.html">Launch 3D</a>
+  <button class="ssn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="ssnPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">Light pollution · क्या मैं देख पाऊँगा?</span>
+    <h1>What can you <em>really</em> see tonight?</h1>
+    <p>City lights hide most stars. StarSet works out how bright the sky is where you are — from NASA’s map of the Earth at night — and adds tonight’s Moon, twilight, haze and clouds. Then it tells you what is easy, what needs effort, and what is out of reach.</p>
+  </section>
+  <div class="bar">
+    <label for="city" class="eyebrow" style="color:var(--muted)">Your place</label>
+    <select id="city"></select>
+    <button class="btn" id="geo" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my location</button>
+  </div>
+  <div id="sky"><div class="skel"></div></div>
+  <div class="card panel" id="pickP" hidden>
+    <h3>Which picture looks most like your sky?</h3>
+    <p class="sub">Each picture is the real constellation Orion with only the stars you could see under that sky. Choose the closest one.</p>
+    <div class="picks" id="picks"></div>
+  </div>
+  <div class="card panel" id="testP" hidden>
+    <h3>Test my sky — the Little Dipper</h3>
+    <p class="sub" id="testSub">Go outside, wait 15 minutes for your eyes to get used to the dark, and look north.</p>
+    <div class="test"><div id="umi"></div><div class="opts" id="opts"></div></div>
+  </div>
+  <div class="wx" id="wx"></div>
+  <div class="cols" id="cols"></div>
+  <div class="card stars" id="stars" hidden></div>
+  <details class="card">
+    <summary>How StarSet works this out</summary>
+    <p><b>Light pollution.</b> NASA’s “Earth at Night” (Black Marble, 2016) shows how much light every place sends up. Light spreads across the sky for hundreds of kilometres, so for each place StarSet adds up the glow from every town within 200 km, weakened with distance by <b>Walker’s law</b> (glow falls off as distance<sup>−2.5</sup>). That gives the sky brightness (in magnitudes per square arcsecond, like a Sky Quality Meter) and the <b>Bortle scale</b>, from 1 (darkest) to 9 (inner city). The map is coarse — about one value every 40 km — so a park or a rooftop can be darker or brighter than the estimate. Your own test or picture choice always wins.</p>
+    <p><b>Faintest star.</b> From the sky brightness StarSet works out the faintest star you can see straight overhead. Near the horizon you look through more air and haze, so stars there are dimmer (about 0.3 magnitude per extra “air mass”). The Moon and twilight brighten the sky, so StarSet checks the whole night in 15-minute steps and picks the best moment for each object.</p>
+    <p><b>Faint wonders.</b> Star clusters, nebulae, the Andromeda Galaxy and the Milky Way are spread out, so they are harder than a star of the same brightness. StarSet uses a typical rule of thumb: for example, Andromeda usually needs a sky where stars of magnitude 5.5 show, and the Milky Way about 6.</p>
+    <p><b>Clouds.</b> Hourly cloud forecast from Open-Meteo. If it can’t load, StarSet assumes a clear night.</p>
+  </details>
+  <p class="foot">Night lights: NASA Earth Observatory (Black Marble 2016). Clouds: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Positions: Astronomy Engine (MIT). Stars and constellations: d3-celestial (BSD). Sky brightness to faintest star: Unihedron’s SQM formula.</p>
+</main>
+<script>
+
+document.addEventListener('DOMContentLoaded',()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!window.Astronomy||!window.SkyGlow){ $('sky').innerHTML='<p class="empty">Sky data could not load. Check your connection and refresh.</p>'; return; }
+const SG=window.SkyGlow, A=window.Astronomy;
+const CITIES=[['Mumbai, India',19.076,72.878,'Asia/Kolkata'],['Mira Road, Thane',19.28,72.87,'Asia/Kolkata'],['Delhi, India',28.614,77.209,'Asia/Kolkata'],['Bengaluru, India',12.972,77.594,'Asia/Kolkata'],['Chennai, India',13.083,80.271,'Asia/Kolkata'],['Kolkata, India',22.573,88.364,'Asia/Kolkata'],['Hyderabad, India',17.385,78.487,'Asia/Kolkata'],['Pune, India',18.52,73.857,'Asia/Kolkata'],['Patna, India',25.594,85.137,'Asia/Kolkata'],['Lucknow, India',26.847,80.947,'Asia/Kolkata'],['Jaipur, India',26.912,75.787,'Asia/Kolkata'],['Ahmedabad, India',23.023,72.571,'Asia/Kolkata'],['Hanle, Ladakh (dark site)',32.78,78.96,'Asia/Kolkata'],['Dubai, UAE',25.205,55.271,'Asia/Dubai'],['London, UK',51.507,-0.128,'Europe/London'],['New York, USA',40.713,-74.006,'America/New_York'],['Toronto, Canada',43.653,-79.383,'America/Toronto'],['Singapore',1.352,103.82,'Asia/Singapore'],['Sydney, Australia',-33.869,151.209,'Australia/Sydney']];
+let loc={name:CITIES[0][0],lat:CITIES[0][1],lon:CITIES[0][2],tz:CITIES[0][3]};
+try{ const s=JSON.parse(localStorage.getItem('starset.loc')||'null'); if(s&&isFinite(s.lat)&&isFinite(s.lon)) loc={name:s.name||'Your location',lat:+s.lat,lon:+s.lon,tz:s.tz||Intl.DateTimeFormat().resolvedOptions().timeZone}; }catch(e){}
+const sel=$('city');
+function fillCities(){ sel.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('')+(CITIES.some(c=>c[0]===loc.name)?'':`<option value="here">${esc(loc.name)}</option>`); const i=CITIES.findIndex(c=>c[0]===loc.name); sel.value=i>=0?String(i):'here'; }
+function setLoc(l){ loc=l; try{ localStorage.setItem('starset.loc',JSON.stringify(l)); }catch(e){} fillCities(); run(); }
+sel.onchange=()=>{ if(sel.value==='here') return; const c=CITIES[+sel.value]; setLoc({name:c[0],lat:c[1],lon:c[2],tz:c[3]}); };
+$('geo').onclick=()=>{ if(!navigator.geolocation) return; $('geo').disabled=true; navigator.geolocation.getCurrentPosition(p=>{ $('geo').disabled=false; setLoc({name:'Your location',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),tz:Intl.DateTimeFormat().resolvedOptions().timeZone}); },()=>{ $('geo').disabled=false; },{timeout:10000}); };
+fillCities();
+const city=()=>loc.name.replace(/, .*$/,'');
+const tm=t=>new Intl.DateTimeFormat('en-IN',{timeZone:loc.tz,hour:'numeric',minute:'2-digit'}).format(new Date(t)).replace(/\s?(am|pm)/i,(m,x)=>' '+x.toLowerCase());
+const DIRW={N:'north',NE:'north-east',E:'east',SE:'south-east',S:'south',SW:'south-west',W:'west',NW:'north-west'};
+const BCOL=['','#0b1a3a','#13265a','#1b3f7a','#22705a','#6f8f2a','#c9a227','#e07b22','#e04f2a','#f2f2f2'];
+const fmtMag=m=>(Math.round(m*10)/10).toFixed(1).replace('-','−');
+
+/* ---- star pictures: the real Orion, showing only stars brighter than the limit ---- */
+let orionStars=null;
+function orion(){ if(orionStars) return orionStars; const st=(window.SKYDATA||{}).stars||[], out=[];
+  for(let i=0;i<st.length;i+=4){ const ra=st[i],dec=st[i+1],m=st[i+2]; if(ra>68&&ra<98&&dec>-14&&dec<24&&m<=6.6) out.push([ra,dec,m]); } return orionStars=out; }
+function skySVG(limit,w,h,glow){
+  const sx=w/30, cx=83, cy=5, pts=orion().filter(s=>s[2]<=limit);
+  const dots=pts.map(([ra,dec,m])=>{ const x=w/2-(ra-cx)*Math.cos(dec*Math.PI/180)*sx, y=h/2-(dec-cy)*sx; const r=Math.max(.55,(2.9-.42*m)*w/260); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${Math.min(1,.45+.12*(limit-m)).toFixed(2)}"/>`; }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Orion with ${pts.length} stars visible" style="--glow:${glow}"><rect width="${w}" height="${h}" fill="url(#g${w}${Math.round(limit*10)})"/><defs><radialGradient id="g${w}${Math.round(limit*10)}" cx="50%" cy="115%" r="95%"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="#03050b"/></radialGradient></defs>${dots}</svg>`;
+}
+const glowFor=b=>['','#03050b','#050a16','#08101f','#0d1626','#16202e','#232a33','#33302c','#463a2a','#5a4630'][b];
+
+/* ---- picture choice ---- */
+function renderPicks(sky){ $('picks').innerHTML=SG.PICKS.map(p=>{ const n=SG.nelmFromSqm(p.sqm), b=SG.bortle(p.sqm); return `<button class="pick" type="button" data-id="${p.id}" aria-pressed="${sky.source==='pick'&&Math.abs(sky.sqm-p.sqm)<.01}">${skySVG(n-.15,200,150,glowFor(b))}${p.name}<small>Bortle ${b}</small></button>`; }).join('');
+  $('picks').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{ const p=SG.PICKS.find(x=>x.id===b.dataset.id); SG.save({lat:loc.lat,lon:loc.lon,mode:'pick',sqm:p.sqm,pick:p.name,at:Date.now()}); $('pickP').hidden=true; run(); }); }
+
+/* ---- Test my sky ---- */
+function renderTest(){
+  const S=SG.littleDipper(), alt=loc.lat, W=260, H=260;
+  if(alt<6){ $('testSub').textContent=`From ${city()} the Little Dipper stays too close to the horizon to test with. Pick the picture that looks like your sky instead.`; $('umi').innerHTML=''; $('opts').innerHTML=''; return; }
+  $('testSub').innerHTML=`Go outside, wait 15 minutes for your eyes to get used to the dark, and look <b>north</b>. Polaris is ${Math.round(alt)}° up from ${esc(city())} (a fist at arm’s length is about 10°). Which stars can you see?`;
+  /* map around the north celestial pole, as seen facing north */
+  const raw=S.map(s=>{ const r=90-s.dec, a=(s.ra-75)*Math.PI/180; return [-r*Math.sin(a),-r*Math.cos(a)]; });   // seen facing north: RA runs anticlockwise
+  const xs=raw.map(p=>p[0]), ys=raw.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const k=Math.min((W-110)/(x1-x0),(H-70)/(y1-y0)), ox=24+((W-110)-(x1-x0)*k)/2, oy=26+((H-70)-(y1-y0)*k)/2;
+  const P=raw.map(([x,y])=>[ox+(x-x0)*k,oy+(y-y0)*k]), order=[0,3,4,5,1,2,6,5];
+  const lines=order.slice(1).map((j,i)=>`<line x1="${P[order[i]][0].toFixed(1)}" y1="${P[order[i]][1].toFixed(1)}" x2="${P[j][0].toFixed(1)}" y2="${P[j][1].toFixed(1)}" stroke="rgba(95,216,255,.35)" stroke-width="1"/>`).join('');
+  const dots=S.map((s,i)=>{ const [x,y]=P[i], r=Math.max(1.6,6.2-1.05*(s.mag||4)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff"/><text x="${(x+r+4).toFixed(1)}" y="${(y+4).toFixed(1)}" fill="#a3b1c4" font-size="11" font-family="Inter,sans-serif">${esc(s.n.replace(' UMi',''))} ${s.mag!=null?s.mag.toFixed(1):''}</text>`; }).join('');
+  $('umi').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The Little Dipper with star magnitudes">${lines}${dots}<text x="10" y="${H-10}" fill="#5f6d80" font-size="11" font-family="Inter,sans-serif">Smaller number = brighter star</text></svg>`;
+  const m=n=>(S.find(s=>s.n===n)||{}).mag;
+  const OPT=[[null,'I can’t even see Polaris'],[m('Kochab'),'<b>Polaris</b> and <b>Kochab</b> only (mag 2)'],[m('Pherkad'),'Those + <b>Pherkad</b> (mag 3)'],[Math.max(m('Yildun'),m('ζ UMi'),m('ε UMi')),'Also the three faint ones in the handle and bowl (mag 4.2–4.4)'],[m('η UMi'),'All seven, even <b>η</b> (mag 5)']];
+  $('opts').innerHTML=OPT.map((o,i)=>`<button type="button" data-i="${i}">${o[1]}</button>`).join('');
+  $('opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const o=OPT[+b.dataset.i]; const sqm=SG.fromTest(o[0],alt); SG.save({lat:loc.lat,lon:loc.lon,mode:'test',sqm,at:Date.now()}); $('testP').hidden=true; run(); if(window.StarSet) StarSet.toast('Saved — results now use your own sky'); });
+}
+
+/* ---- results ---- */
+const ICON={moon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  planet:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/></svg>',
+  deep:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="1.5"/></svg>',
+  cons:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="6" r="1.4"/><circle cx="12" cy="10" r="1.4"/><circle cx="19" cy="5" r="1.4"/><circle cx="16" cy="18" r="1.4"/><path d="M6.2 6.7 10.8 9.3M13.2 9.3l4.6-3.6M12.6 11.3l2.8 5.5"/></svg>',
+  cloud:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>'};
+const where=b=>{ const a=b.alt; return `${a>65?'high overhead':a>35?'halfway up in the '+DIRW[SG.compass(b.az)]:'low in the '+DIRW[SG.compass(b.az)]}`; };
+function item(o){
+  const b=o.best, href=b?`sky.html#at=${new Date(b.t).toISOString().slice(0,19)}Z${o.find?'&find='+encodeURIComponent(o.find):''}`:'';
+  const k=o.kind==='cons'?`${o.shown} of ${o.total} stars${o.hi?' · '+o.hi:''}`:o.kind==='planet'?`planet · mag ${fmtMag(o.mag)}`:o.kind==='moon'?o.note:o.note;
+  const w=!b?'Below the horizon tonight':(o.status==='cloud'?'Clouds forecast at the best time · ':'')+`Best ${tm(b.t)}, ${where(b)}`;
+  return `<div class="it"><span class="ic" style="color:${o.status==='easy'?'#6ee7a0':o.status==='try'?'#ffb547':'#7d8aa0'}">${ICON[o.kind]||ICON.deep}</span><div class="tx"><b>${esc(o.name)}</b> <span class="k">${esc(k)}</span><div class="w">${esc(w)}</div></div>${b?`<a href="${href}">Show in sky</a>`:''}</div>`;
+}
+let clouds=[], cloudKey='';
+function run(){
+  const sky=SG.at(loc.lat,loc.lon);
+  if(!sky){ $('sky').innerHTML='<p class="empty">The light-pollution map could not load. Check your connection and refresh.</p>'; return; }
+  const R=SG.tonight({lat:loc.lat,lon:loc.lon,sky,clouds}); if(!R) return;
+  const B=SG.BORTLE[sky.bortle];
+  const srcTxt=sky.source==='test'?'From your own Little Dipper test':sky.source==='pick'?'From the picture you chose':'Estimated from NASA’s 2016 night-lights map';
+  const dark=R.dark?`${tm(R.dark.from)} – ${tm(R.dark.to)}`:'No fully dark time — the Moon is up';
+  $('sky').innerHTML=`<section class="card sky">
+    <div><span class="eyebrow">The sky over ${esc(city())}</span>
+      <div class="bnum"><b>Bortle ${sky.bortle}</b><span>${esc(B.name)}</span><small>${esc(B.hi)}</small></div>
+      <p class="btxt">${esc(B.text)}</p>
+      <div class="scale" aria-hidden="true">${[1,2,3,4,5,6,7,8,9].map(i=>`<i class="${i===sky.bortle?'on':''}" style="background:${BCOL[i]}"></i>`).join('')}</div>
+      <div class="scl"><span>1 · darkest</span><span>9 · inner city</span></div>
+      <div class="facts">
+        <div class="fact"><b>${fmtMag(sky.nelm)}</b><span>Faintest star overhead (magnitude)</span></div>
+        <div class="fact"><b>${sky.sqm.toFixed(1)}</b><span>Sky brightness, mag/arcsec²</span></div>
+        <div class="fact"><b style="font-size:16px">${dark}</b><span>Darkest hours tonight</span></div>
+      </div>
+      <div class="src"><span class="tagp">${srcTxt}</span>
+        <button class="btn" type="button" id="bTest">Test my sky</button><button class="btn" type="button" id="bPick">Pick a picture</button>${sky.source!=='map'?'<button class="btn" type="button" id="bReset">Use NASA estimate</button>':''}</div>
+    </div>
+    <div class="cmp">
+      <figure>${skySVG(sky.nelm-.15,200,170,glowFor(sky.bortle))}<figcaption><b>Orion from ${esc(city())}</b><br>${orion().filter(s=>s[2]<=sky.nelm-.15).length} stars</figcaption></figure>
+      <figure>${skySVG(6.45,200,170,glowFor(1))}<figcaption><b>From a dark site</b><br>${orion().filter(s=>s[2]<=6.45).length} stars</figcaption></figure>
+    </div></section>`;
+  $('bTest').onclick=()=>{ $('pickP').hidden=true; const p=$('testP'); p.hidden=!p.hidden; if(!p.hidden){ renderTest(); p.scrollIntoView({behavior:'smooth',block:'nearest'}); } };
+  $('bPick').onclick=()=>{ $('testP').hidden=true; const p=$('pickP'); p.hidden=!p.hidden; if(!p.hidden){ renderPicks(sky); p.scrollIntoView({behavior:'smooth',block:'nearest'}); } };
+  if($('bReset')) $('bReset').onclick=()=>{ SG.save(null); run(); };
+  /* clouds line */
+  const cs=R.steps.filter(s=>s.cloud!=null);
+  if(cs.length){ const avg=Math.round(cs.reduce((a,s)=>a+s.cloud,0)/cs.length); const hourly=cs.filter((s,i)=>i%4===0);
+    $('wx').innerHTML=`${ICON.cloud}<span>Clouds tonight: <b>${avg<20?'mostly clear':avg<50?'some clouds':avg<80?'quite cloudy':'cloudy'}</b> (about ${avg}% on average)</span><span class="clb" aria-hidden="true">${hourly.map(s=>`<i style="height:${Math.max(2,s.cloud/4)}px" title="${tm(s.t)}: ${s.cloud}%"></i>`).join('')}</span><span style="color:var(--muted);font-size:12px">Open-Meteo forecast, ${tm(R.start)} → ${tm(R.end)}</span>`; }
+  else $('wx').innerHTML=`${ICON.cloud}<span style="color:var(--muted)">Cloud forecast not available — results assume a clear sky.</span>`;
+  /* the three columns */
+  const all=[...R.objs.filter(o=>o.status!=='down'),...R.cons].map(o=>({...o,grp:o.status==='cloud'?'try':o.status}));
+  const rank=o=>(o.kind==='moon'?0:o.kind==='planet'?1:o.kind==='deep'?2:3);
+  const col=(g,title,cls,empty)=>{ const L=all.filter(o=>o.grp===g).sort((a,b)=>rank(a)-rank(b)||(b.best&&a.best?b.best.margin-a.best.margin:0)); return `<section class="card col"><h3><i class="${cls}"></i>${title}<small>${L.length}</small></h3>${L.length?L.map(item).join(''):`<p class="k" style="color:var(--muted);font-size:14px">${empty}</p>`}</section>`; };
+  $('cols').innerHTML=col('easy','Easy to see','e-easy','Nothing easy tonight — try again on a clearer or moonless night.')+col('try','Try hard','e-try','Nothing borderline tonight.')+col('no','Not tonight','e-no','Everything above the horizon should show. Lucky you!');
+  const S=R.stars.slice().sort((a,b)=>a.mag-b.mag), n=k=>S.filter(s=>s.status===k).length;
+  $('stars').hidden=!S.length;
+  $('stars').innerHTML=`<h3>Brightest named stars: ${n('easy')} easy, ${n('try')+n('cloud')} need effort, ${n('no')} hidden tonight</h3><div class="sl">${S.map(s=>`<span class="${s.status==='cloud'?'try':s.status}" title="mag ${fmtMag(s.mag)}">${esc(s.name)}</span>`).join('')}</div>`;
+  window.__seeing=R;
+  const key=loc.lat.toFixed(2)+','+loc.lon.toFixed(2);
+  if(cloudKey!==key){ cloudKey=key; clouds=[]; SG.clouds(loc.lat,loc.lon).then(c=>{ if(cloudKey!==key||!c.length) return; clouds=c; run(); }); }
+}
+SG.load().then(()=>{ run(); if(window.StarSet) StarSet.stamp&&StarSet.stamp('sky'); });
+window.__starsetChat=Object.assign(window.__starsetChat||{},{context:()=>{ const R=window.__seeing; if(!R) return 'What can I see tonight page.'; const e=[...R.objs,...R.cons].filter(o=>o.status==='easy').map(o=>o.name); return `"What can I see tonight" for ${loc.name}: Bortle ${R.sky.bortle} (${SG.BORTLE[R.sky.bortle].name}), faintest star overhead about magnitude ${R.sky.nelm.toFixed(1)}. Easy tonight: ${e.join(', ')}.`; }});
+});
+</script>
+</body>
+</html>

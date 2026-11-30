@@ -32,6 +32,7 @@ Suraj is not a developer. Follow these rules every time:
 | `simulation.html` | Three.js r160 Solar System ("Mission Control"): time controls, True Scale, tours (4 languages), quiz, music, Share view |
 | `sky.html` | Tonight's sky (Stellarium-style) + Panchang on the sky (`#panchang`, `#find=Orion`, `#at=<ISO time>&find=Moon`) |
 | `festivals.html` | Festival Sky: festival dates from the real Sun/Moon for the user's city (Karva Chauth moonrise, Eid/Ramadan crescent via Yallop test, Sankranti, Chhath, Diwali…). Engine in `festivals.js` (needs Astronomy Engine + `panchang.js`); also used by the home page's "Next festival sky" line |
+| `visible.html` | What can I see? Light pollution (Bortle) for any place + tonight's Moon, planets, constellations, clusters, Milky Way sorted into Easy / Try hard / Not tonight (Moon, twilight, haze, Open-Meteo clouds). "Test my sky" (Little Dipper) and 5 picture choices override the estimate (`starset.skyq`). Engine in `skyglow.js`; also used by the home page line and `sky.html`'s MY SKY button |
 | `eclipse.html` | Eclipse twin view: shadow on the globe + view from your city |
 | `earth.html` | Earth explorer (MapLibre, offline globe fallback) |
 | `scale.html` | Solar System on your street (scale model on a map) |
@@ -50,6 +51,10 @@ Suraj is not a developer. Follow these rules every time:
   **Astro Lite** (`astro-lite.js`, rule-based, English/Hinglish/Hindi, works offline). Tools: show_body,
   find_in_sky, set_time, open_page. Pages expose `window.__starsetChat` hooks for it.
 - `globe.js` + `textures.js` — raw-WebGL planet globe (home hero, Moon phase). `planets.html` keeps its own copy.
+- `skyglow.js` — `window.SkyGlow`: `load()` reads `tex/skyglow/sqm.png` (sky brightness map), `at(lat,lon)` →
+  {sqm, bortle, nelm, source}, `tonight({lat,lon,sky,clouds})`, `clouds()` (Open-Meteo). Rebuild the map with
+  `python tools/skyglow/build.py <NASA Black Marble 2016 grayscale image>` (Walker's law, calibrated to Mumbai ≈ Bortle 8–9).
+  The map in the repo is from a 900×450 copy (≈44 km pixels); a 3600×1800 copy gives sharper results.
 - `panchang.js` (tithi/nakshatra/rashi), `eclipse-math.js`, `sky-data.js`, `starfield.js`, `earth-data.js`,
   `tours-i18n.js` (hi / mr / mwr tour text), `perf.js` (adaptive quality).
 - CDN deps: `three@0.160.0`, `astronomy-engine@2.1.19` (jsDelivr), Google Fonts (Inter, Orbitron).
@@ -71,7 +76,8 @@ fuller nav (inline search box, soundtrack button).
 - Respect `prefers-reduced-motion`.
 - Facts must be real (NASA fact sheets, Astronomy Engine). Never invent numbers.
 - Keep licences: Solar System Scope textures (CC BY 4.0), ESO/S. Brunier Milky Way (CC BY 4.0), NASA,
-  d3-celestial (BSD), Astronomy Engine (MIT), qrcode-generator (MIT). **No NC-licensed assets.**
+  d3-celestial (BSD), Astronomy Engine (MIT), qrcode-generator (MIT), NASA Black Marble night lights,
+  Open-Meteo clouds (CC BY 4.0). **No NC-licensed assets** (so never the Falchi light-pollution atlas).
 - Music: `audio/deep-space-drift.mp3` — "Deep Space Drift" by Suraj, made with Suno. Credit it.
 - Off by default on the home page; on in the 3D view unless the user turned it off (`starset.music`).
 
@@ -83,7 +89,7 @@ fuller nav (inline search box, soundtrack button).
   after 23 Aug 2023; focusing it counts as the Earth system so the Moon is shown.
 - `sky.html#find=Orion`, `sky.html#panchang`, `sky.html#at=2027-10-18T14:40:00Z&find=Moon`; `planets.html#neptune`.
 - localStorage keys (all `starset.*`): `loc` (city, shared by home/sky/eclipse), `passport`, `lesson`,
-  `music`, `fx`, `lang`, `astro`, plus per-page UI state.
+  `music`, `fx`, `lang`, `astro`, `skyq` (user's own sky test / picture choice, used within 30 km), plus per-page UI state.
 
 ## Astro Lite (offline chatbot) — generated file, don't hand-edit `astro-lite.js`
 ```

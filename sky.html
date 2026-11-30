@@ -244,6 +244,8 @@ details.fest[open] summary::before{content:'－ '} details.fest p{font-size:12.5
     <label class="tg"><input type="checkbox" id="tgDSO" checked> Clusters &amp; nebulae</label>
     <label class="tg"><input type="checkbox" id="tgDay" checked> Daylight</label>
     <label class="tg"><input type="checkbox" id="tgHi"> हिंदी names</label>
+    <label class="tg"><input type="checkbox" id="tgReal"> Show what I can really see</label>
+    <p class="tag" id="realTx" style="text-transform:none;letter-spacing:.02em;line-height:1.5" hidden></p>
     <input type="checkbox" id="tgNak" hidden><input type="checkbox" id="tgCon" checked hidden><input type="checkbox" id="tgAz" hidden><input type="checkbox" id="tgEq" hidden><input type="checkbox" id="tgGround" checked hidden>
   </div>
   <p class="tag" style="margin-top:12px;line-height:1.6;text-transform:none;letter-spacing:.02em">Stars &amp; constellations: d3-celestial (O. Frohn, BSD) · Positions: Astronomy Engine (MIT) · Milky Way: ESO/S. Brunier (CC BY 4.0) · Moon map: Solar System Scope (CC BY 4.0)</p>
@@ -305,6 +307,7 @@ details.fest[open] summary::before{content:'－ '} details.fest p{font-size:12.5
   <button class="ti on" data-t="dso" title="Clusters, nebulae & galaxies" aria-pressed="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="1.8"/></svg><span>DSO</span></button>
   <button class="ti" data-t="hi" title="Constellation names in Hindi" aria-pressed="false"><svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="14" fill="currentColor" stroke="none" font-family="sans-serif">अ</text></svg><span>हिंदी</span></button>
   <button class="ti" data-t="night" title="Night mode (red light keeps your eyes dark-adapted)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>NIGHT</span></button>
+  <button class="ti" data-t="real" title="Show what I can really see from here (light pollution)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20v-6h4v6M12 20v-9h5v9"/><circle cx="18" cy="5" r=".9"/><circle cx="8" cy="7" r=".6"/><circle cx="13" cy="4" r=".6"/></svg><span>MY SKY</span></button>
   <button class="ti" data-t="nak" title="Nakshatras &amp; rashis along the ecliptic"><svg viewBox="0 0 24 24"><path d="M2 14c6-5 14-5 20 0"/><path d="M6 9.8v3M10 8.3v3M14 8.3v3M18 9.8v3"/></svg><span>NAKSHATRA</span></button>
   <button class="ti" data-t="pan" title="Panchang: tithi, nakshatra, yoga…"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><path d="M15 6.5a6 6 0 010 11" /><circle cx="19" cy="8" r="1.4" fill="currentColor"/></svg><span>PANCHANG</span></button>
   <span class="tsep"></span>
@@ -318,6 +321,7 @@ details.fest[open] summary::before{content:'－ '} details.fest p{font-size:12.5
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="sky-data.js"></script>
 <script src="panchang.js"></script>
+<script src="skyglow.js"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -343,7 +347,7 @@ let loc={name:CITIES[0][0],lat:CITIES[0][1],lon:CITIES[0][2],tz:CITIES[0][3]};
 try{ const s=JSON.parse(localStorage.getItem('starset.loc')||'null'); if(s&&isFinite(s.lat)) loc=s; }catch(e){}
 function syncSel(){ const i=CITIES.findIndex(c=>c[0]===loc.name); sel.value=i>=0?i:'custom'; $('custom').classList.toggle('on',i<0); if(i<0){ $('lat').value=loc.lat; $('lon').value=loc.lon; } }
 syncSel();
-function setLoc(l){ loc=l; try{ localStorage.setItem('starset.loc',JSON.stringify(l)); }catch(e){} observer=new A.Observer(loc.lat,loc.lon,0); dirty=true; refreshList(); }
+function setLoc(l){ loc=l; try{ localStorage.setItem('starset.loc',JSON.stringify(l)); }catch(e){} observer=new A.Observer(loc.lat,loc.lon,0); dirty=true; refreshList(); if(typeof applyToggles==='function'&&$('tgReal').checked) applyToggles(); }
 sel.onchange=()=>{ if(sel.value==='custom'){ $('custom').classList.add('on'); return; } $('custom').classList.remove('on'); const c=CITIES[+sel.value]; setLoc({name:c[0],lat:c[1],lon:c[2],tz:c[3]}); };
 $('go').onclick=()=>{ const la=parseFloat($('lat').value), lo=parseFloat($('lon').value);
   if(!(Math.abs(la)<=90&&Math.abs(lo)<=180)){ $('lat').style.borderColor='#ff6b6b'; return; } $('lat').style.borderColor='';
@@ -382,7 +386,7 @@ renderer.setPixelRatio(AQ.pr); renderer.setSize(innerWidth,innerHeight);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,3000);
 const PR=AQ.pr;
-const U={ uGround:{value:1}, uEq:{value:new THREE.Matrix3()}, uSun:{value:new THREE.Vector3(0,-1,0)}, uDay:{value:0}, uMW:{value:1}, uFov:{value:70}, uPR:{value:PR}, uTime:{value:0}, uMap:{value:null}, uShowDay:{value:1}, uTwi:{value:0} };
+const U={ uGround:{value:1}, uEq:{value:new THREE.Matrix3()}, uSun:{value:new THREE.Vector3(0,-1,0)}, uDay:{value:0}, uMW:{value:1}, uFov:{value:70}, uPR:{value:PR}, uTime:{value:0}, uMap:{value:null}, uShowDay:{value:1}, uTwi:{value:0}, uReal:{value:0}, uNelm:{value:6.4}, uLP:{value:0} };
 /* shared horizon silhouette: rolling hills, a tree line and a few buildings (integer frequencies so it wraps cleanly) */
 const HORIZON_GLSL=`float hill(float az){ return .02+.034*(sin(az*2.+1.)*.5+.5)*(sin(az*5.+.4)*.35+.65)+.009*sin(az*13.+2.)+.004*sin(az*29.); }
   float cityMask(float az){ return smoothstep(.6,.92,sin(az-1.5708)*.5+.5); }   // city skyline towards the south
@@ -393,7 +397,7 @@ const HORIZON_GLSL=`float hill(float az){ return .02+.034*(sin(az*2.+1.)*.5+.5)*
 /* sky dome: atmosphere colour from the Sun's altitude, ground below the horizon, ESO Milky Way mapped by J2000 → galactic rotation */
 const dome=new THREE.Mesh(new THREE.SphereGeometry(1000,96,48),new THREE.ShaderMaterial({ uniforms:U, side:THREE.BackSide, depthWrite:false,
   vertexShader:`varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader:/*glsl*/`uniform float uFov; uniform mat3 uEq; uniform vec3 uSun; uniform float uDay; uniform float uMW; uniform sampler2D uMap; uniform float uShowDay; uniform float uGround;
+  fragmentShader:/*glsl*/`uniform float uFov; uniform mat3 uEq; uniform vec3 uSun; uniform float uDay; uniform float uMW; uniform sampler2D uMap; uniform float uShowDay; uniform float uGround; uniform float uReal; uniform float uLP;
     varying vec3 vD;
     const mat3 G=mat3(-0.0548755604,0.4941094279,-0.8676661490, -0.8734370902,-0.4448296300,-0.1980763734, -0.4838350155,0.7469822445,0.4559837762);
     float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -423,6 +427,7 @@ const dome=new THREE.Mesh(new THREE.SphereGeometry(1000,96,48),new THREE.ShaderM
       float a0=max(alt,0.);
       night+=vec3(.07,.04,.018)*cityMask(az)*pow(1.-a0,16.)*(1.-day)*uGround;   // orange skyglow over the city
       night+=vec3(.045,.042,.058)*pow(1.-a0,10.)*(1.-day)*mix(.3,1.,uGround)+vec3(.012,.014,.024)*pow(1.-a0,3.)*(1.-day);
+      night+=vec3(.10,.075,.05)*uLP*uReal*(.35+.65*pow(1.-a0,2.))*(1.-day);   // "what I can really see": the city's sky glow
       // twilight and day colours
       float tw=smoothstep(-.32,0.,sunAlt)*(1.-day*.8)*uShowDay;   // sun between -18° and 0°
       vec3 twi=mix(vec3(.08,.1,.22),vec3(.95,.45,.18),pow(1.-a0,5.)*pow(max(cosS*.5+.5,0.),3.));
@@ -473,13 +478,14 @@ const eqVec=(raDeg,dec)=>{ const a=raDeg*DEG, d=dec*DEG; return [Math.cos(d)*Mat
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
   g.setAttribute('mag',new THREE.BufferAttribute(mag,1)); g.setAttribute('phase',new THREE.BufferAttribute(ph,1));
   const pts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,
-    vertexShader:`uniform mat3 uEq; uniform float uDay; uniform float uTwi; uniform float uFov; uniform float uPR; uniform float uTime; uniform float uShowDay; uniform float uGround;
+    vertexShader:`uniform mat3 uEq; uniform float uDay; uniform float uTwi; uniform float uFov; uniform float uPR; uniform float uTime; uniform float uShowDay; uniform float uGround; uniform float uReal; uniform float uNelm;
       attribute float mag; attribute float phase; varying vec3 vC; varying float vA; varying float vCore; varying float vHalo; varying float vSize;
       ${HORIZON_GLSL}
       void main(){ vec3 h=uEq*position; float alt=h.y;
         // limiting magnitude: deeper when zoomed in, shallower in twilight/day and near the horizon (Stellarium-style)
         float lowSky=1.-smoothstep(0.,.35,alt);
         float lim=6.4+2.4*log(60./uFov)/2.302585-4.3*uTwi*uShowDay-4.2*uDay*uShowDay-2.2*lowSky*uGround;
+        lim=mix(lim,min(lim,uNelm-.3*(1./max(alt,.06)-1.)),uReal);   // naked eye under this place's light pollution (skyglow.js)
         float vis=smoothstep(lim+.35,lim-.65,mag);
         float f=pow(10.,-.4*(mag-lim));                                   // flux relative to the faintest visible star
         float core=1.25+1.25*pow(max(f,1.),.2);                          // core radius in px
@@ -838,10 +844,18 @@ setMin(sideMin); $('sMin').onclick=()=>setMin(!sideMin); document.querySelector(
 
 
 /* ---------------- toolbar ---------------- */
-const TOOL_INPUT={nak:'tgNak',lines:'tgLines',cnames:'tgCon',snames:'tgNames',az:'tgAz',eq:'tgEq',atmo:'tgDay',ground:'tgGround',mw:'tgMW',dso:'tgDSO',hi:'tgHi'};
+const TOOL_INPUT={nak:'tgNak',lines:'tgLines',cnames:'tgCon',snames:'tgNames',az:'tgAz',eq:'tgEq',atmo:'tgDay',ground:'tgGround',mw:'tgMW',dso:'tgDSO',hi:'tgHi',real:'tgReal'};
 function setTool(k,on){ const b=document.querySelector(`.ti[data-t="${k}"]`); if(b){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); } }
+/* "Show what I can really see": dim the stars to this place's light pollution (skyglow.js, NASA night lights) */
+function applyReal(){ const on=$('tgReal').checked&&!!window.SkyGlow, s=on&&SkyGlow.at(loc.lat,loc.lon);
+  U.uReal.value=s?1:0; if(s){ U.uNelm.value=s.nelm; U.uLP.value=Math.max(0,Math.min(1,(21.6-s.sqm)/4)); }
+  if(on&&!s) SkyGlow.load().then(ok=>{ if(ok&&$('tgReal').checked) applyToggles(); });
+  if(on&&s&&window.StarSet&&!applyReal.told){ applyReal.told=1; StarSet.toast(`Your sky: Bortle ${s.bortle} — stars fainter than mag ${s.nelm.toFixed(1)} are hidden`); }
+  const t=$('realTx'); t.hidden=!s; if(s) t.innerHTML=`Bortle ${s.bortle} · faintest star about mag ${s.nelm.toFixed(1)} · <a href="visible.html" style="color:#5fd8ff">What can I see tonight?</a>`;
+  dirty=true; }
 function applyToggles(){ nakGroup.visible=$('tgNak').checked; lines.visible=$('tgLines').checked; azGrid.visible=$('tgAz').checked; eqGrid.visible=$('tgEq').checked;
-  land.visible=$('tgGround').checked; U.uMW.value=$('tgMW').checked?1:0; U.uShowDay.value=$('tgDay').checked?1:0; U.uGround.value=$('tgGround').checked?1:0; dirty=true; }
+  applyReal();
+  land.visible=$('tgGround').checked; U.uMW.value=($('tgMW').checked?1:0)*(U.uReal.value?Math.max(0,Math.min(1,(U.uNelm.value-5.2)/1.1)):1); U.uShowDay.value=$('tgDay').checked?1:0; U.uGround.value=$('tgGround').checked?1:0; dirty=true; }
 let prefs={}; try{ prefs=JSON.parse(localStorage.getItem('starset.skyTools')||'{}'); }catch(e){}
 for(const [k,id] of Object.entries(TOOL_INPUT)) if(k in prefs) $(id).checked=prefs[k];
 document.querySelectorAll('.ti[data-t]').forEach(b=>{ const k=b.dataset.t;

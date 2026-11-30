@@ -1,0 +1,10 @@
+{
+ "width": 900,
+ "height": 450,
+ "natural": 22.0,
+ "scale": 50,
+ "k": 209121.57565841483,
+ "radius_km": 200,
+ "source": "NASA Earth Observatory, Black Marble 2016 night lights (grayscale)",
+ "calibrated_to": "Mumbai SQM 17.6"
+}

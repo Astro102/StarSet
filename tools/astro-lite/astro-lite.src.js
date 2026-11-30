@@ -207,6 +207,14 @@ function answer(raw,ctx){ const t=norm(raw), lang=langOf(raw,t), out={text:'',ac
   if(has(t,['eclipse','eclipses','grahan','ग्रहण'])&&has(t,['next','upcoming','agla','agle','kab','when','अगला','कब'])){
     out.text=L(lang,"The **Eclipse page** calculates every upcoming solar and lunar eclipse and shows how much of each one you'll see from your city, minute by minute. Opening it now.",'**Eclipse page** har aane wale surya aur chandra grahan ko calculate karta hai aur dikhata hai ki aapke shehar se kitna dikhega. Abhi khol raha hu.','**ग्रहण पेज** हर आने वाले ग्रहण की गणना करता है और दिखाता है कि आपके शहर से कितना दिखेगा। खोल रहा हूँ।');
     out.actions.push(['open_page',{page:'eclipse.html'}]); return out; }
+  // light pollution: how dark is my sky / what can I really see from here
+  { const LPW=['light pollution','few stars','city lights','kam tare','kam taare','tare kyu nahi','taare kyu nahi','तारे क्यों नहीं','pollution','pradushan','प्रदूषण','bortle','dark sky','andhera aasman','milky way dikh','akashganga dikh','आकाशगंगा दिख'];
+    const HERE=['mere yahan','mere yaha','yahan se','yaha se','from here','from my city','from my place','my city','meri city','mere shehar','मेरे यहाँ','यहाँ से','really see'];
+    if(has(t,LPW)||(has(t,HERE)&&has(t,['see','visible','dikhega','dikhenge','dikhta','dikh','दिखेगा','दिखेंगे']))){
+      out.text=L(lang,"City lights hide most stars. **What can I see?** estimates your sky's light pollution (Bortle scale) from NASA's night-lights map, then lists what is easy, what needs effort and what is out of reach tonight — with the Moon, twilight and clouds included. Opening it now.",
+        "Shehar ki roshni zyada tare chhupa deti hai. **What can I see?** page NASA ke night-lights map se aapke aasman ka light pollution (Bortle scale) nikalta hai, aur batata hai aaj raat kya aasani se dikhega, kya mushkil se, aur kya nahi — chand, sham ki roshni aur baadal mila ke. Khol raha hu.",
+        'शहर की रोशनी ज़्यादातर तारे छिपा देती है। **What can I see?** पेज NASA के नक्शे से आपके आसमान का प्रकाश प्रदूषण (Bortle स्केल) बताता है और आज रात क्या दिखेगा, यह बताता है। खोल रहा हूँ।');
+      out.actions.push(['open_page',{page:'visible.html',anchor:''}]); return out; } }
   // explainers (before "tonight", so words like "visible" don't steal them)
   if(!(want('show')&&(main||sky))) for(const f of FAQ){ if(f.exact||f.help) continue; if(f.k.some(k=>t.includes(' '+k+' ')||(k.includes(' ')&&t.includes(k)))){
       if(f.k[0]==='pluto planet'&&!/pluto|प्लूटो/.test(t)) continue;

@@ -7,6 +7,7 @@ eclipses, True Scale travel, and more.
 - `index.html` — home: tonight's planets, Moon and next eclipse for your city; Explorer passport; lessons for teachers
 - `planets.html` — scroll from the Sun to Eris at true distance
 - `festivals.html` — Festival Sky: the real sky behind each festival, for your city
+- `visible.html` — What can I see? Light pollution (Bortle scale) where you are, from NASA night lights, and what you can really see tonight
 - `simulation.html` — the 3D Solar System (Share button links the exact view)
 - `sky.html`, `eclipse.html`, `earth.html`, `scale.html`, `light.html`, `story.html`, `about.html`
 - `site.js` — shared passport, lesson player and share sheet; `globe.js` — the WebGL planet globe on the home page Static HTML + JavaScript, no build step, no server.
