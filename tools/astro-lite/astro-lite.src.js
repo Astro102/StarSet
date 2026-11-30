@@ -53,7 +53,8 @@ const W={
   tell:['tell','about','what is','who is','explain','kya hai','batao','bata','बताओ','क्या है','बारे'],
   tonight:['tonight','see tonight','visible','aaj raat','aaj','raat','sky tonight','आज रात','आज'] };
 
-const OPEN=[ [['quiz','क्विज़','क्विज'],'simulation.html','quiz','the space quiz'], [['tour','tours','guided','टूर'],'simulation.html','tours','the guided tours'],
+const FEST=['festival','tyohar','tyohaar','त्योहार','karva','karwa','करवा','diwali','deepavali','दिवाली','eid','ईद','ramzan','ramadan','रमज़ान','chhath','छठ','sankranti','संक्रांति','holi','होली','navratri','नवरात्रि','ganesh chaturthi','janmashtami','जन्माष्टमी','shivratri','shivaratri','rakhi','raksha bandhan','guru purnima','sharad purnima','buddha purnima','guru nanak'];
+const OPEN=[ [FEST,'festivals.html','','Festival Sky'], [['quiz','क्विज़','क्विज'],'simulation.html','quiz','the space quiz'], [['tour','tours','guided','टूर'],'simulation.html','tours','the guided tours'],
   [['true scale','1 1 scale'],'simulation.html','truescale','True Scale mode'], [['panchang','tithi','nakshatra','पंचांग','तिथि','नक्षत्र'],'sky.html','panchang','the Panchang view'],
   [['eclipse','grahan','ग्रहण'],'eclipse.html','','the Eclipse page'], [['night sky','tonight sky','tonights sky','sky page','aasman','aasmaan','आसमान'],'sky.html','',"Tonight's Sky"],
   [['earth explorer','globe'],'earth.html','','the Earth explorer'], [['street','scale page','my street'],'scale.html','','Solar system on your street'],
@@ -209,6 +210,9 @@ function answer(raw,ctx){ const t=norm(raw), lang=langOf(raw,t), out={text:'',ac
   if(!(want('show')&&(main||sky))) for(const f of FAQ){ if(f.exact||f.help) continue; if(f.k.some(k=>t.includes(' '+k+' ')||(k.includes(' ')&&t.includes(k)))){
       if(f.k[0]==='pluto planet'&&!/pluto|प्लूटो/.test(t)) continue;
       out.text=L(lang,f.en,f.hg,f.hi); if(f.open) out.actions.push(['open_page',{page:f.open[0],anchor:f.open[1]},true]); return out; } }
+  // festivals: dates and the sky behind them live on the Festival Sky page, worked out for the user's city
+  if(has(t,FEST)){ out.text=L(lang,'**Festival Sky** shows this for your own city — the date, moonrise or sunset times, which direction to look, and (for Eid) whether the crescent can be seen. Opening it now.','**Festival Sky** page aapke shehar ke liye ye sab dikhata hai — date, chand ya suraj ka time, kis taraf dekhna hai, aur Eid ke liye chand dikhega ya nahi. Khol raha hu.','**Festival Sky** पेज आपके शहर के लिए तारीख़, चाँद/सूरज का समय और दिशा दिखाता है। खोल रहा हूँ।');
+    out.actions.push(['open_page',{page:'festivals.html',anchor:''}]); return out; }
   // tonight's sky
   if(want('tonight')&&(has(t,['see','visible','dikhega','dikhenge','dikhta','kya dikh','sky','aasman','aasmaan','planet','planets','grah','दिखेगा','दिखेंगे','ग्रह'])||t.includes(' tonight '))&&!main&&!sky){
     if(ctx.page==='sky.html'&&ctx.visible){ const v=ctx.visible(); out.text=v.length? L(lang,'Right now above your horizon: ','Abhi aapke aasmaan me (horizon ke upar): ','अभी आपके आसमान में: ')+v.map(x=>`**${x.name}** (${x.dir}, ${x.alt}° ${L(lang,'up','upar','ऊपर')})`).join(', ')+'.'+L(lang,' Tap any of them in the list on the left for rise and set times.',' Left list me kisi pe tap karke rise/set time dekho.','')

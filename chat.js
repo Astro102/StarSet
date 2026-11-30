@@ -4,7 +4,7 @@
 (()=>{
   if(window.__astro) return; window.__astro=true;
   const PAGE=(location.pathname.split('/').pop()||'index.html').replace(/\?.*/,'')||'index.html';
-  const PAGES={ 'index.html':'Home · tonight\'s sky for your city, ways in, Explorer passport, lessons for teachers', 'planets.html':'Planets · scroll journey from the Sun to Eris at true distance', 'simulation.html':'3D Solar System (mission control)', 'sky.html':"Tonight's Sky (Stellarium-style live sky)", 'earth.html':'Earth explorer globe', 'eclipse.html':'Eclipse twin view', 'scale.html':'Solar system on your street', 'light.html':'Light-time messages', 'story.html':'Your sky story poster', 'about.html':'How StarSet is built' };
+  const PAGES={ 'index.html':'Home · tonight\'s sky for your city, ways in, Explorer passport, lessons for teachers', 'festivals.html':'Festival Sky · the real sky behind festivals (Karva Chauth moonrise, Eid crescent, Diwali, Chhath, Makar Sankranti) for the user\'s city', 'planets.html':'Planets · scroll journey from the Sun to Eris at true distance', 'simulation.html':'3D Solar System (mission control)', 'sky.html':"Tonight's Sky (Stellarium-style live sky)", 'earth.html':'Earth explorer globe', 'eclipse.html':'Eclipse twin view', 'scale.html':'Solar system on your street', 'light.html':'Light-time messages', 'story.html':'Your sky story poster', 'about.html':'How StarSet is built' };
   const BODY_KEYS=['sun','mercury','venus','earth','moon','mars','phobos','deimos','ceres','jupiter','io','europa','ganymede','callisto','saturn','mimas','enceladus','tethys','dione','rhea','titan','iapetus','uranus','miranda','ariel','umbriel','titania','oberon','neptune','triton','pluto','charon','haumea','makemake','eris','dysnomia','halley','halebopp','encke','67p','voyager1','voyager2','newhorizons','parker','jwst','clipper'];
   const TS_KEYS=['sun','mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto'];
   const ss={ get(k,d){ try{ const v=sessionStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ sessionStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
@@ -122,7 +122,8 @@ body.astro-open #astroFab{opacity:0;pointer-events:none}
 
   /* ---------- rendering ---------- */
   function sugs(){ const C=window.__starsetChat, f=C&&C.focusName&&C.focusName();
-    const S={ 'index.html':['What can I see in the sky tonight?','How far is Neptune, really?','Chand pe ek din kitna lamba hota hai?','What can I do on StarSet?'],
+    const S={ 'festivals.html':['Karva Chauth pe chand kab niklega?','Will the Eid crescent be visible from my city?','Why is Diwali on Amavasya?','What is Makar Sankranti in astronomy?'],
+      'index.html':['What can I see in the sky tonight?','How far is Neptune, really?','Chand pe ek din kitna lamba hota hai?','What can I do on StarSet?'],
       'planets.html':['How far is Neptune, really?','Why is Pluto not a planet anymore?','How long does sunlight take to reach Saturn?','Show me Jupiter in 3D'],
       'simulation.html':[f&&f!=='Sun'?`Tell me about ${f}`:'Show me Saturn','Take me to Voyager 1','Why does Mars look red?','Jupiter ke kitne moons hain?'],
       'sky.html':['What can I see in the sky tonight?','Show me Orion','Which planet is brightest right now?','Dhruv tara kaise dhundhe?'],
@@ -175,6 +176,7 @@ StarSet pages and features you can point to:
 - index.html: the home page — tonight's planets, Moon phase and next eclipse for the user's city, the Explorer passport (stamps for visiting worlds and acing the quiz), and step-by-step lessons for teachers.
 - planets.html: scroll journey from the Sun out to Eris at true distance (1 AU ≈ one screen).
 - simulation.html: 3D Solar System with every planet, major moons, dwarf planets, comets and spacecraft at their real positions; time controls; search; anchors #tours (narrated guided tours in English, Hindi, Marathi, Marwari), #quiz (10-question space quiz), #truescale (True Scale mode: real sizes and real distances, travel at light speed or by car).
+- festivals.html: Festival Sky — for the user's city: festival dates from the real Sun and Moon, Karva Chauth moonrise time and direction, Eid/Ramadan crescent visibility (Yallop test), Makar Sankranti, Chhath sunset/sunrise, Diwali new Moon.
 - sky.html: Tonight's Sky, a Stellarium-style live sky for the user's city with compass mode; anchor #panchang shows tithi, nakshatra and rashi on the real sky.
 - eclipse.html: eclipse twin view (shadow on the globe + view from your city). earth.html: Earth explorer globe. scale.html: the solar system scaled onto your street. light.html: light-time messages across the Solar System. story.html: printable poster of the sky on any date. about.html: how StarSet was built.`;
   const TOOLS=[

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festival Sky — the real sky behind every festival · StarSet</title>
+<meta name="description" content="Karva Chauth moonrise, the Eid crescent, Makar Sankranti, Chhath sunrise and sunset, Diwali's moonless night — worked out from the real Sun and Moon for your city.">
+<meta name="theme-color" content="#04060d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060d;--panel:rgba(13,19,34,.72);--line:rgba(150,190,235,.16);--line2:rgba(150,190,235,.32);--action:#ffb547;--data:#5fd8ff;--text:#eef3f9;--muted:#a3b1c4;--r2:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{color:var(--text);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:radial-gradient(60% 40% at 80% 0%,rgba(255,150,60,.08),transparent 70%),radial-gradient(50% 40% at 0% 30%,rgba(60,110,200,.10),transparent 70%),var(--bg);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--data)}
+.hero{padding:44px 0 22px;display:flex;flex-direction:column;gap:12px}
+.hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.02em;max-width:820px}
+.hero h1 em{font-style:normal;color:var(--action)}
+.hero p{color:#c7d3e2;font-size:18px;max-width:720px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0 26px}
+.bar select{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#0b1120;color:var(--text);font:15px Inter,sans-serif;max-width:240px}
+.bar .sp{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:#cfd9e6;font:500 14px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed="true"]{background:rgba(95,216,255,.16);border-color:rgba(95,216,255,.55);color:#8fe4ff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);backdrop-filter:blur(6px)}
+.next{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;padding:30px;margin-bottom:28px;align-items:center}
+.next .when{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:6px 0 10px}
+.next h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;letter-spacing:-.015em;line-height:1.1}
+.hi{color:var(--muted);font-size:18px;font-weight:500}
+.date{font-size:18px;font-weight:600}
+.cd{font-size:13px;font-weight:600;color:#1b1100;background:var(--action);border-radius:999px;padding:3px 10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.fact{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.fact b{display:block;font-size:19px;font-variant-numeric:tabular-nums} .fact span{display:block;font-size:13px;color:var(--muted)}
+.why{color:#c7d3e2;font-size:15px;line-height:1.6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--action);border-color:var(--action);color:#1b1100}
+.art{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.art svg{width:min(240px,60vw);height:auto;filter:drop-shadow(0 0 30px rgba(200,210,255,.12))}
+.art small{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fc{padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px}
+.fc .top{display:flex;gap:14px;align-items:center}
+.fc .top svg{width:52px;height:52px;flex:none}
+.fc h3{font-size:18px;font-weight:700;line-height:1.2} .fc .hi{font-size:14px}
+.fc .d{font-size:14px;font-weight:600;color:#dfe7f1} .fc .d i{font-style:normal;color:var(--muted);font-weight:500}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#c7d3e2}
+.fc ul li b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.fc .lnk{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:6px}
+.fc .lnk a,.fc .lnk button{font:600 13px Inter,sans-serif;color:var(--data);background:none;border:0;cursor:pointer;text-decoration:none;padding:6px 0}
+.fc .lnk a:hover,.fc .lnk button:hover{text-decoration:underline}
+.cres{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}
+.cres div{display:flex;gap:10px;align-items:center;font-size:14px;color:#c7d3e2}
+.cres i{flex:none;width:10px;height:10px;border-radius:50%}
+details{margin:36px 0 0;padding:20px 22px}
+details summary{cursor:pointer;font-weight:600;font-size:16px}
+details p{color:#c7d3e2;font-size:15px;margin-top:10px;max-width:860px}
+.foot{color:var(--muted);font-size:13px;margin:26px 0 90px}
+.empty{color:var(--muted);padding:24px 0}
+.skel{height:200px;border-radius:var(--r2);background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.08),rgba(255,255,255,.03));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (max-width:980px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .next{grid-template-columns:minmax(0,1fr)} .art{order:-1} .art svg{width:150px} }
+@media (max-width:600px){ .wrap{padding:0 16px} .grid{grid-template-columns:minmax(0,1fr)} .next{padding:20px} .hero{padding-top:28px} .hero p{font-size:16px} .bar select{max-width:100%;flex:1 1 200px} }
+@media (prefers-reduced-motion:reduce){ .skel{animation:none} }
+</style>
+<script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"*.html"},"eagerness":"moderate"}]}</script>
+<script src="perf.js" defer></script>
+<script src="chat.js" defer></script>
+<script src="site.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js" defer></script>
+<script src="panchang.js" defer></script>
+<script src="festivals.js" defer></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="has-ssn ssn-pad">
+<header class="ssn" id="ssn">
+  <a class="ssn-logo" href="index.html" aria-label="StarSet home"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="5" fill="#ffb547"/><ellipse cx="14" cy="14" rx="12.5" ry="5" fill="none" stroke="#5fd8ff" stroke-width="1.4" transform="rotate(-25 14 14)"/></svg><span>StarSet</span></a>
+  <span class="ssn-page"><i aria-hidden="true">/</i>Festival Sky</span>
+  <nav class="ssn-links" aria-label="Main"><button class="ssn-ex" type="button" aria-expanded="false" aria-controls="ssnPanel">Explore <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a href="sky.html">Night Sky</a><a href="planets.html">Planets</a><a href="index.html#learn">Learn</a></nav>
+  <span class="ssn-gap"></span>
+  <button class="ssn-search" type="button" aria-label="Search StarSet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+  <a class="btn pri ssn-launch" href="simulation.html">Launch 3D</a>
+  <button class="ssn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="ssnPanel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">Festival Sky · त्योहार का आसमान</span>
+    <h1>The <em>real sky</em> behind every festival</h1>
+    <p>Most Indian festivals are set by the Moon or the Sun. See exactly what the sky does that day — for your own city: when the Karva Chauth Moon rises, whether the Eid crescent can be seen, why Diwali night is the darkest.</p>
+  </section>
+  <div class="bar">
+    <label for="city" class="eyebrow" style="color:var(--muted)">Your city</label>
+    <select id="city"></select>
+    <button class="btn" id="geo" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my location</button>
+    <span class="sp"></span>
+    <div class="chips" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="moon" aria-pressed="false">Moon</button><button type="button" data-f="sun" aria-pressed="false">Sun</button><button type="button" data-f="crescent" aria-pressed="false">Crescent</button>
+    </div>
+  </div>
+  <div id="next"><div class="skel"></div></div>
+  <div class="grid" id="grid"></div>
+  <details class="card">
+    <summary>How StarSet works out these dates</summary>
+    <p>Hindu festivals follow the lunar calendar. A <b>tithi</b> is each 12° step the Moon moves away from the Sun; a lunar month runs from one new Moon to the next (amanta) and takes its name from the rashi the Sun is in when it starts. StarSet finds the right month and tithi from the real Sun and Moon (Astronomy Engine), then picks the day on which that tithi is running at the festival's key moment — sunrise, midday, dusk, moonrise or midnight. Months without a Sankranti (adhika masa) are skipped.</p>
+    <p>Makar Sankranti is the moment the Sun enters <b>sidereal</b> Makara (measured against the stars, Lahiri ayanamsa). If that happens after sunset, the festival is kept the next day.</p>
+    <p>Islamic months begin when the new crescent is first seen after sunset. StarSet checks each evening with the Yallop crescent-visibility test (used by astronomers worldwide) for your city. The final date is always announced by your local moon-sighting committee.</p>
+    <p>Printed calendars follow their own regional rules, so a date here can be one day off from your family's calendar. Times are for your selected city.</p>
+  </details>
+  <p class="foot">Positions: Astronomy Engine (MIT). Panchang: StarSet's own engine. Crescent test: B. D. Yallop (1997).</p>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!window.Astronomy||!window.FestivalSky){ $('next').innerHTML='<p class="empty">Sky data could not load. Check your connection and refresh.</p>'; return; }
+const FS=window.FestivalSky;
+const CITIES=[['Mumbai, India',19.076,72.878,'Asia/Kolkata'],['Mira Road, Thane',19.28,72.87,'Asia/Kolkata'],['Delhi, India',28.614,77.209,'Asia/Kolkata'],['Bengaluru, India',12.972,77.594,'Asia/Kolkata'],['Chennai, India',13.083,80.271,'Asia/Kolkata'],['Kolkata, India',22.573,88.364,'Asia/Kolkata'],['Hyderabad, India',17.385,78.487,'Asia/Kolkata'],['Pune, India',18.52,73.857,'Asia/Kolkata'],['Patna, India',25.594,85.137,'Asia/Kolkata'],['Lucknow, India',26.847,80.947,'Asia/Kolkata'],['Jaipur, India',26.912,75.787,'Asia/Kolkata'],['Ahmedabad, India',23.023,72.571,'Asia/Kolkata'],['Dubai, UAE',25.205,55.271,'Asia/Dubai'],['London, UK',51.507,-0.128,'Europe/London'],['New York, USA',40.713,-74.006,'America/New_York'],['Toronto, Canada',43.653,-79.383,'America/Toronto'],['Singapore',1.352,103.82,'Asia/Singapore'],['Sydney, Australia',-33.869,151.209,'Australia/Sydney']];
+let loc={name:CITIES[0][0],lat:CITIES[0][1],lon:CITIES[0][2],tz:CITIES[0][3]};
+try{ const s=JSON.parse(localStorage.getItem('starset.loc')||'null'); if(s&&isFinite(s.lat)&&isFinite(s.lon)) loc={name:s.name||'Your location',lat:+s.lat,lon:+s.lon,tz:s.tz||Intl.DateTimeFormat().resolvedOptions().timeZone}; }catch(e){}
+const sel=$('city');
+function fillCities(){ sel.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('')+(CITIES.some(c=>c[0]===loc.name)?'':`<option value="here">${esc(loc.name)}</option>`); const i=CITIES.findIndex(c=>c[0]===loc.name); sel.value=i>=0?String(i):'here'; }
+function setLoc(l){ loc=l; try{ localStorage.setItem('starset.loc',JSON.stringify(l)); }catch(e){} fillCities(); run(); }
+sel.onchange=()=>{ if(sel.value==='here') return; const c=CITIES[+sel.value]; setLoc({name:c[0],lat:c[1],lon:c[2],tz:c[3]}); };
+$('geo').onclick=()=>{ if(!navigator.geolocation) return; $('geo').disabled=true; navigator.geolocation.getCurrentPosition(p=>{ $('geo').disabled=false; setLoc({name:'Your location',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),tz:Intl.DateTimeFormat().resolvedOptions().timeZone}); },()=>{ $('geo').disabled=false; $('geo').lastChild.textContent='Location blocked — pick a city'; },{timeout:10000,maximumAge:6e5}); };
+
+const city=()=>loc.name.replace(/, .*$/,'');
+const tm=d=>d?new Intl.DateTimeFormat('en-IN',{timeZone:loc.tz,hour:'numeric',minute:'2-digit'}).format(d).replace(/\s?(am|pm)/i,(m,x)=>' '+x.toLowerCase()):'—';
+const dlong=s=>{ const [y,m,d]=s.split('-').map(Number); return new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d,12))); };
+const dshort=s=>{ const [y,m,d]=s.split('-').map(Number); return new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d,12))); };
+const daysTo=s=>{ const t=FS.ymd(new Date(),loc.tz); const a=Date.UTC(...t.split('-').map((v,i)=>i===1?v-1:+v)), b=Date.UTC(...s.split('-').map((v,i)=>i===1?v-1:+v)); return Math.round((b-a)/864e5); };
+const inN=n=>n===0?'Today':n===1?'Tomorrow':`in ${n} days`;
+
+/* Moon phase drawn as a disc: lit part from the real phase angle (0 new … 180 full) */
+function moonSVG(phase,id){ const r=46,c=50,k=Math.cos(phase*Math.PI/180),wax=phase<180, flip=loc.lat<0;
+  const s1=wax?1:0, s2=wax?(k>0?0:1):(k>0?1:0);
+  const lit=Math.abs(k)>0.995&&k>0?'':`<path d="M${c},${c-r} A${r},${r} 0 0 ${s1} ${c},${c+r} A${(r*Math.abs(k)).toFixed(2)},${r} 0 0 ${s2} ${c},${c-r}Z" fill="url(#mg${id})"/>`;
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="Moon phase"><defs><radialGradient id="mg${id}" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fbf7ea"/><stop offset="1" stop-color="#c9c4b4"/></radialGradient></defs>
+    <circle cx="${c}" cy="${c}" r="${r}" fill="#161b27" stroke="rgba(200,210,230,.18)"/>${flip?`<g transform="translate(100,0) scale(-1,1)">${lit}</g>`:lit}</svg>`; }
+function sunSVG(){ return `<svg viewBox="0 0 100 100" role="img" aria-label="The Sun"><defs><radialGradient id="sg" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffb547"/><stop offset="1" stop-color="#e07812"/></radialGradient></defs><circle cx="50" cy="50" r="30" fill="url(#sg)"/><g stroke="#ffb547" stroke-width="3" stroke-linecap="round" opacity=".7">${[...Array(12)].map((_,i)=>{ const a=i*Math.PI/6; return `<line x1="${50+38*Math.cos(a)}" y1="${50+38*Math.sin(a)}" x2="${50+46*Math.cos(a)}" y2="${50+46*Math.sin(a)}"/>`; }).join('')}</g></svg>`; }
+
+/* the sky story of each festival: key facts (label, value) + why */
+function story(f){ const ev=f.ev||{}, L=[], pct=f.moon?Math.round(f.moon.lit*100):null; let why='', art=null, key=null, find='Moon';
+  const after=(body,dir,t)=>t?FS.nextRS(body,loc,dir,t):null;
+  switch(f.id){
+  case 'sankranti': L.push(['Sun enters Makara',tm(f.at)+' · '+dshort(FS.ymd(f.at,loc.tz))],['Sunrise',tm(ev.sunrise)],['Sunset',tm(ev.sunset)]); if(f.facts&&f.facts.dayLen){ const h=Math.floor(f.facts.dayLen), m=Math.round((f.facts.dayLen-h)*60); L.push(['Day length',`${h} h ${m} min`]); }
+    why='The Sun moves into sidereal Makara (Capricorn), measured against the stars. Because Earth\'s axis slowly wobbles (precession), this moment slides about one day every 72 years — that\'s why it now falls around 14–15 January, about 24 days after the December solstice. From here the days keep getting longer.'; art='sun'; key=f.at; find='Sun'; break;
+  case 'shivaratri': { const mr=after('Moon',+1,ev.sunset); L.push(['Thin crescent rises',tm(mr)],['Moon lit',pct+'%'],['Tithi','Krishna Chaturdashi']); key=mr;
+    why='The last night before the new Moon. Only a thin crescent rises in the east shortly before dawn, so the night itself is almost moonless — ideal for a night-long vigil under dark skies.'; break; }
+  case 'holi': L.push(['Full Moon rises',tm(ev.moonrise)+(f.moonriseDir?' · '+f.moonriseDir:'')],['Holika Dahan after sunset',tm(ev.sunset)],['Moon lit',pct+'%']); key=ev.moonrise;
+    why='Holi falls on Phalguna Purnima, the full Moon of the last lunar month. As the Holika fire is lit at dusk, the full Moon rises on the opposite side of the sky from the setting Sun.'; break;
+  case 'ramnavami': L.push(['Midday',tm(ev.noon)],['Sun\'s height at midday',f.noonAlt!=null?Math.round(f.noonAlt)+'°':'—'],['Tithi','Chaitra Shukla Navami']); key=ev.noon; find='Sun';
+    why=`Ram Navami is celebrated at midday, the time of Rama's birth in tradition. In April the Sun is high over India — from ${city()} it stands about ${f.noonAlt!=null?Math.round(f.noonAlt):'—'}° above the horizon at noon, so shadows are very short.`; art='sun'; break;
+  case 'buddha': case 'guru': case 'rakhi': case 'gurunanak': { const mr=ev.moonrise||after('Moon',+1,ev.sunrise); L.push(['Full Moon rises',tm(mr)+(f.moonriseDir?' · '+f.moonriseDir:'')],['Moon lit',pct+'%'],['Lunar month',f.lunarMonth[0]+' Purnima']); key=mr;
+    const W={buddha:'Buddha Purnima is the full Moon of Vaishakha — remembered as the day of the Buddha\'s birth, enlightenment and passing.',guru:'Guru Purnima is the full Moon of Ashadha, in the monsoon — clouds permitting, the Moon rises as the Sun sets.',rakhi:'Raksha Bandhan is on Shravana Purnima, the full Moon of the monsoon month of Shravana.',gurunanak:'Guru Nanak Jayanti is celebrated on Kartika Purnima, the full Moon after Diwali — often in clear early-winter skies.'};
+    why=W[f.id]+' At full Moon, the Moon sits opposite the Sun, so it rises around sunset and stays up all night.'; break; }
+  case 'janmashtami': { const mr=after('Moon',+1,ev.sunset); L.push(['Half Moon rises',tm(mr)],['Midnight',tm(ev.midnight)],['Moon lit',pct+'%']); key=mr;
+    why='Krishna was born at midnight on Krishna Ashtami, the eighth day of the waning Moon. On this night the half-lit Moon rises around midnight — just as the celebrations peak.'; break; }
+  case 'ganesh': { const ms=after('Moon',-1,ev.sunset); L.push(['Crescent Moon sets',tm(ms)],['Moon lit',pct+'%'],['Tithi','Bhadrapada Shukla Chaturthi']); key=ms;
+    why='Tradition says not to look at the Moon on Ganesh Chaturthi. It\'s a young crescent, about four days old, standing in the west after sunset and setting a few hours later — so it\'s easy to avoid after it sets!'; break; }
+  case 'navratri': { const ms=after('Moon',-1,ev.sunset); L.push(['New crescent sets',tm(ms)],['Moon lit',pct+'%'],['Navratri ends','with Dussehra']); key=ms;
+    why='Navratri starts the day after the new Moon of Ashvin. Over the nine nights the Moon grows from a thin crescent to more than half, until Dussehra.'; break; }
+  case 'dussehra': { const ms=after('Moon',-1,ev.sunset); L.push(['Moon sets',tm(ms)],['Moon lit',pct+'%'],['Tithi','Ashvin Shukla Dashami']); key=ms;
+    why='Dussehra is the tenth day of the bright fortnight. As Ravana\'s effigies burn after sunset, a bright, more-than-half Moon shines high in the south and sets after midnight.'; break; }
+  case 'sharad': { const mr=ev.moonrise||after('Moon',+1,ev.sunrise); L.push(['Full Moon rises',tm(mr)+(f.moonriseDir?' · '+f.moonriseDir:'')],['Moon lit',pct+'%'],['Kojagiri night','till midnight']); key=mr;
+    why='Sharad Purnima is the first full Moon after the monsoon, often in clear autumn skies. Families keep kheer out in the moonlight and stay awake (Kojagiri) as the Moon rides high at midnight.'; break; }
+  case 'karva': L.push(['Moonrise',tm(ev.moonrise)],['Look towards',f.moonriseDir||'east'],['Moon lit',pct+'%']); key=ev.moonrise;
+    why=`The fast ends when the Moon rises. On Krishna Chaturthi the waning Moon rises about two to three hours after sunset — in ${city()} at ${tm(ev.moonrise)}, low in the ${f.moonriseDir||'east'}. Buildings or haze near the horizon can hide it for a few more minutes.`; break;
+  case 'diwali': { const nm=window.Astronomy.SearchMoonPhase(0,window.Astronomy.MakeTime(new Date(f.span.start.getTime()-3*864e5)),6); L.push(['New Moon',nm?tm(nm.date)+' · '+dshort(FS.ymd(nm.date,loc.tz)):'—'],['Sunset (Lakshmi Puja after)',tm(ev.sunset)],['Moon in the sky','none']); key=ev.pradosh;
+    why='Diwali falls on Amavasya, the new Moon of Kartika: the Moon is next to the Sun and doesn\'t show at all, so it is the darkest night of the month — and the diyas shine brightest.'; break; }
+  case 'chhath': { const nx=f.next||{}; L.push(['Evening arghya · sunset',tm(ev.sunset)+(f.sunsetDir?' · '+f.sunsetDir:'')],['Morning arghya · sunrise',tm(nx.sunrise)+' · '+dshort(FS.addDay(f.day,1))],['Tithi','Kartika Shukla Shashthi']); key=ev.sunset; find='Sun';
+    why='Chhath honours the Sun itself: offerings (arghya) to the setting Sun on Shashthi evening and to the rising Sun the next morning, standing in water. In November the Sun sets in the south-west and rises in the south-east.'; art='sun'; break; }
+  case 'ramadan': case 'eid': { key=f.sighting&&f.sighting.best; art='crescent';
+    why=(f.id==='eid'?'Eid al-Fitr begins':'Ramadan begins')+' when the new crescent Moon is first seen after sunset. Right after the new Moon the crescent is too thin and too close to the Sun; each evening it is thicker and higher. Your local moon-sighting committee announces the final date.'; break; }
+  }
+  return {L,why,art,key,find}; }
+
+function crescentRows(f){ return `<div class="cres">${f.crescents.map(c=>{ const col={A:'#7ee08a',B:'#c6e07e',C:'#ffb547',D:'#ff9a5a',E:'#ff6b6b',F:'#ff6b6b'}[c.code]; return `<div><i style="background:${col}" aria-hidden="true"></i><span><b>${esc(dshort(c.day))} evening:</b> ${esc(FS.CRES[c.code])}${c.code<='C'&&c.best?` · look ${FS.DIR(c.az)} around ${tm(c.best)}`:''}</span></div>`; }).join('')}</div>`; }
+
+function skyLink(f,s){ const t=s.key||(f.ev&&f.ev.sunset)||new Date(); return `sky.html#at=${new Date(t).toISOString()}&find=${s.find}`; }
+function ics(f,s){ const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''), L=x=>String(x).replace(/[,;\\]/g,'\\$&').replace(/\n/g,'\\n');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StarSet//Festival Sky//EN','BEGIN:VEVENT',`UID:${f.id}-${f.day}@starset`,`DTSTAMP:${z(new Date())}`];
+  if(s.key){ lines.push(`DTSTART:${z(s.key)}`,`DTEND:${z(new Date(s.key.getTime()+30*60e3))}`); } else { const d=f.day.replace(/-/g,''); lines.push(`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${FS.addDay(f.day,1).replace(/-/g,'')}`); }
+  lines.push(`SUMMARY:${L(f.name+' — Festival Sky')}`,`DESCRIPTION:${L(s.L.map(x=>x[0]+': '+x[1]).join(' | ')+' — for '+loc.name+'. StarSet Festival Sky')}`,`LOCATION:${L(loc.name)}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:${L(f.name)}`,'END:VALARM','END:VEVENT','END:VCALENDAR');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'})); a.download=`starset-${f.id}-${f.day}.ics`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
+
+function art(f,s,id){ if(s.art==='sun') return sunSVG(); const ph=f.moon?f.moon.phase:28;   /* crescent festivals: draw the young crescent as it first shows */
+  return moonSVG(ph,id); }
+
+let LIST=[], filt='all';
+function render(){ const vis=LIST.filter(f=>filt==='all'||f.tag===filt);
+  if(!vis.length){ $('next').innerHTML='<p class="empty">Nothing in this group in the next year.</p>'; $('grid').innerHTML=''; return; }
+  const n=vis[0], s=story(n), dn=daysTo(n.day);
+  $('next').innerHTML=`<article class="card next" aria-labelledby="nh">
+    <div><span class="eyebrow">Next festival sky · ${esc(city())}</span>
+      <div class="when"><h2 id="nh">${esc(n.name)}</h2><span class="hi" lang="hi">${esc(n.hi)}</span></div>
+      <div class="when" style="margin-top:0"><span class="date">${esc(dlong(n.day))}</span><span class="cd">${inN(dn)}</span></div>
+      ${n.crescents?crescentRows(n):`<div class="facts">${s.L.map(([a,b])=>`<div class="fact"><b>${esc(b)}</b><span>${esc(a)}</span></div>`).join('')}</div>`}
+      <p class="why">${esc(s.why)}</p>
+      <div class="acts"><a class="btn pri" href="${skyLink(n,s)}">See the sky that ${n.tag==='sun'&&n.id!=='chhath'?'day':'night'}</a><button class="btn" type="button" data-ics="0">+ Add to calendar</button><button class="btn" type="button" data-share="0">Share</button></div></div>
+    <div class="art">${art(n,s,'n')}<small>${n.tag==='sun'?'The Sun':n.moon?`The Moon that ${n.id==='ramnavami'?'day':'night'} · ${Math.round(n.moon.lit*100)}% lit`:'The young crescent'}</small></div></article>`;
+  $('grid').innerHTML=vis.slice(1).map((f,i)=>{ const s=story(f); return `<article class="card fc"><div class="top">${art(f,s,i)}<div><h3>${esc(f.name)}</h3><span class="hi" lang="hi">${esc(f.hi)}</span></div></div>
+    <div class="d">${esc(dshort(f.day))} <i>· ${inN(daysTo(f.day))}</i></div>
+    ${f.crescents?crescentRows(f):`<ul>${s.L.slice(0,2).map(([a,b])=>`<li>${esc(a)}: <b>${esc(b)}</b></li>`).join('')}</ul>`}
+    <div class="lnk"><a href="${skyLink(f,s)}">See the sky →</a><button type="button" data-ics="${i+1}">+ Calendar</button></div></article>`; }).join('');
+  document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>{ const f=vis[+b.dataset.ics]; ics(f,story(f)); });
+  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{ if(window.StarSet) StarSet.share({url:'festivals.html',title:`${n.name} — the real sky (StarSet)`,text:`${n.name} on ${dshort(n.day)}: ${s.L.slice(0,1).map(x=>x[0]+' '+x[1]).join('')} in ${city()}. See it on StarSet:`,heading:'Share Festival Sky',sub:'Send this to family — it opens Festival Sky for their own city.'}); }); }
+document.querySelectorAll('.chips [data-f]').forEach(b=>b.onclick=()=>{ filt=b.dataset.f; document.querySelectorAll('.chips [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); });
+function run(){ $('next').innerHTML='<div class="skel"></div>'; $('grid').innerHTML=''; setTimeout(()=>{ try{ LIST=FS.upcoming(loc); render(); }catch(e){ console.error(e); $('next').innerHTML='<p class="empty">Could not work out the festival sky here.</p>'; } },30); }
+fillCities(); run();
+});
+</script>
+</body>
+</html>

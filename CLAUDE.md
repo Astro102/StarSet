@@ -30,7 +30,8 @@ Suraj is not a developer. Follow these rules every time:
 | `index.html` | Home: hero planet globe, "Tonight from your city" (visible planets, Moon + tithi, next visible eclipse + .ics), 5 feature cards, to-scale journey teaser, Ask Astro, Explorer passport, Teacher lessons, Share |
 | `planets.html` | Scroll journey Sun → Eris at true distance (1 AU ≈ 1 screen). Deep links `planets.html#saturn` |
 | `simulation.html` | Three.js r160 Solar System ("Mission Control"): time controls, True Scale, tours (4 languages), quiz, music, Share view |
-| `sky.html` | Tonight's sky (Stellarium-style) + Panchang on the sky (`#panchang`, `#find=Orion`) |
+| `sky.html` | Tonight's sky (Stellarium-style) + Panchang on the sky (`#panchang`, `#find=Orion`, `#at=<ISO time>&find=Moon`) |
+| `festivals.html` | Festival Sky: festival dates from the real Sun/Moon for the user's city (Karva Chauth moonrise, Eid/Ramadan crescent via Yallop test, Sankranti, Chhath, Diwali…). Engine in `festivals.js` (needs Astronomy Engine + `panchang.js`); also used by the home page's "Next festival sky" line |
 | `eclipse.html` | Eclipse twin view: shadow on the globe + view from your city |
 | `earth.html` | Earth explorer (MapLibre, offline globe fallback) |
 | `scale.html` | Solar System on your street (scale model on a map) |
@@ -77,7 +78,7 @@ fuller nav (inline search box, soundtrack button).
 ## Deep links & hooks (other pages and Astro rely on these)
 - `simulation.html#saturn`, `#truescale`, `#quiz`, `#tours`, `#tour-grand`, `#t=2030-08-02,hour[,pause]`,
   combined with `&`: `#jupiter&t=2030-08-02,hour` (what the Share button makes).
-- `sky.html#find=Orion`, `sky.html#panchang`; `planets.html#neptune`.
+- `sky.html#find=Orion`, `sky.html#panchang`, `sky.html#at=2027-10-18T14:40:00Z&find=Moon`; `planets.html#neptune`.
 - localStorage keys (all `starset.*`): `loc` (city, shared by home/sky/eclipse), `passport`, `lesson`,
   `music`, `fx`, `lang`, `astro`, plus per-page UI state.
 

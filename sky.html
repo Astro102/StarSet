@@ -970,7 +970,12 @@ function frame(){
   renderer.render(scene,camera);
 }
 compute(); frame();
-function openFromHash(){ if(location.hash.startsWith('#find=')){ const n=decodeURIComponent(location.hash.slice(6)); const t=()=>{ if(state.bodies) window.__starsetChat.find(n); else setTimeout(t,200); }; t(); history.replaceState(null,'',location.pathname+location.search); return; }
+function openFromHash(){
+  /* #at=2027-10-18T14:40:00Z[&find=Moon] — show the sky at that moment (Festival Sky and other pages link here) */
+  if(location.hash.startsWith('#at=')){ const p=new URLSearchParams(location.hash.slice(1)); const t=Date.parse(p.get('at')); if(isFinite(t)){ playing=false; simMs=t; dirty=true; refreshList(); try{ renderPan(); }catch(e){} }
+    const n=p.get('find'); if(n){ const go=()=>{ if(state.bodies) window.__starsetChat.find(n); else setTimeout(go,200); }; setTimeout(go,300); }
+    history.replaceState(null,'',location.pathname+location.search); return; }
+  if(location.hash.startsWith('#find=')){ const n=decodeURIComponent(location.hash.slice(6)); const t=()=>{ if(state.bodies) window.__starsetChat.find(n); else setTimeout(t,200); }; t(); history.replaceState(null,'',location.pathname+location.search); return; }
   if(location.hash==='#panchang'){ const c=$('tgNak'); if(c&&!c.checked){ c.checked=true; applyToggles(); try{ setTool('nak',true); }catch(e){} } togglePan(true); dirty=true; } }
 addEventListener('hashchange',openFromHash); setTimeout(openFromHash,600);
 /* hooks for Astro, the chat guide (chat.js) */

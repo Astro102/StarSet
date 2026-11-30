@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SHOTS = pathlib.Path(__file__).with_name('shots'); SHOTS.mkdir(exist_ok=True)
-PAGES = ['index.html', 'planets.html', 'simulation.html', 'sky.html', 'earth.html', 'eclipse.html',
+PAGES = ['index.html', 'planets.html', 'simulation.html', 'sky.html', 'festivals.html', 'earth.html', 'eclipse.html',
          'scale.html', 'light.html', 'story.html', 'about.html']
 VIEWS = [(1280, 800, False, 'desktop'), (390, 844, True, 'phone'), (844, 390, True, 'landscape')]
 PORT = 8765
