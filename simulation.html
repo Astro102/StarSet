@@ -85,6 +85,7 @@ body.touring #hint{opacity:0!important}
 #recenter{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:7;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,15,26,.9);color:#e6edf6;font:600 14px var(--sans);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
 #recenter:hover{background:rgba(24,32,50,.95)}
 @media (max-width:820px){ #recenter{bottom:150px} }
+@media (pointer:coarse){ #sq{font-size:16px} }   /* iPhone zooms the whole page when a smaller text box gets focus */
 #bodies{position:fixed;left:12px;top:78px;width:200px;padding:12px;z-index:5;max-height:calc(100% - 190px);overflow:auto}
 #bodies h3{margin:0}
 #bodies{width:214px}
@@ -845,6 +846,10 @@ controls.enableZoom = true;    // kept on for two-finger pinch on touchscreens; 
 /* phones: two fingers pinch-zoom and twist, but never drag the centre of the view away. A pinch that slid sideways used to pan
    the camera off into the planet lanes, where the enlarged planets pile up on top of each other. */
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+/* iPhone Safari: a pinch that lands on a panel (or a double-tap on a button) zoomed the whole page, cutting the panels
+   off the screen. The 3D view has its own zoom, so the page itself never zooms here. */
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.documentElement.style.touchAction='pan-x pan-y';
 
 /* Zoom tuned for trackpads: OrbitControls scales zoom by wheel delta, so the tiny deltas a
    trackpad (and especially a pinch) sends barely move the camera. Here every gesture changes the
@@ -1080,9 +1085,10 @@ function buildBelt(n, a0, a1, thick, color, sizeMin, sizeMax, periodAt1){
 }
 function updateBelts(d){
   for(const b of belts){
-    const v=new THREE.Vector3();
+    const v=new THREE.Vector3(), cp=camera.position, near=!(focused&&focused.kind==='belt');   // rocks near the camera shrink too (see declutter)
     b.data.forEach((o,i)=>{ const th=o.th+2*Math.PI*d/o.P; v.set(Math.cos(th)*o.r,o.y,-Math.sin(th)*o.r);
-      b.q.setFromEuler(o.rot); b.s.setScalar(o.sz); b.m.compose(v,b.q,b.s); b.inst.setMatrixAt(i,b.m); });
+      const f=near? Math.min(1,Math.max(.25,v.distanceTo(cp)/95)) : 1;
+      b.q.setFromEuler(o.rot); b.s.setScalar(o.sz*f); b.m.compose(v,b.q,b.s); b.inst.setMatrixAt(i,b.m); });
     b.inst.instanceMatrix.needsUpdate=true;
   }
 }
@@ -1744,6 +1750,23 @@ const TM0=renderer.toneMapping, EXP0=renderer.toneMappingExposure;
 function setFx(on){ fxOn=on; document.body.classList.toggle('fx-on',on); if(on) makeComposer(); renderer.toneMapping=on?THREE.NoToneMapping:TM0; renderer.toneMappingExposure=on?1:EXP0; try{ localStorage.setItem('starset.fx',on?'on':'off'); }catch(e){} const c=$('tgFx'); if(c) c.checked=on; }
 addEventListener('resize',()=>{ if(composer) composer.setSize(innerWidth,innerHeight); });
 setFx(fxOn);
+/* Planet sizes are exaggerated so they show up in the overview. Close up, that made far planets pile up right behind
+   the one you are looking at (Earth, Mars and Jupiter line up at opposition, as in Feb–Mar 2027) and look as big as it.
+   So, near the camera, every planet except the one you are looking at shrinks with its distance from you
+   (down to 22% of its overview size); from the overview nothing changes. */
+const _dv=new THREE.Vector3();
+if(/[?&]debug\b/.test(location.search)) window.__sim={camera,controls,bodies,THREE};   // for tests (tools/)
+function declutter(){
+  let main=focused? (focused.parent&&focused.parent.group? focused.parent : focused) : null;   // a moon counts as its planet
+  if(main&&main.kind!=='planet'&&main.kind!=='dwarf'){ main=main.data&&main.data.key==='chandrayaan3'? bodies.find(x=>x.data.key==='earth') : null; }
+  if(!main){   // nothing selected: the nearest planet you can see on screen
+    const fwd=camera.getWorldDirection(new THREE.Vector3()); let best=40;
+    for(const b of bodies){ if(b.kind!=='planet'&&b.kind!=='dwarf') continue; b.group.getWorldPosition(_dv).sub(camera.position);
+      const d=_dv.length(); if(d<best&&_dv.dot(fwd)>d*.55){ best=d; main=b; } } }
+  for(const b of bodies){ if(!b.tiltG||(b.kind!=='planet'&&b.kind!=='dwarf')) continue;
+    let f=1; if(main&&b!==main){ const d=camera.position.distanceTo(b.group.getWorldPosition(_dv)); f=Math.min(1,Math.max(.22,d/95)); }
+    if(Math.abs(b.tiltG.scale.x-f)>.002) b.tiltG.scale.setScalar(f); }
+}
 function tick(){
   requestAnimationFrame(tick);
   if(TS.open){ TS.AQ.tick(); TS.frame(); clock.getDelta(); return; }
@@ -1768,6 +1791,7 @@ function tick(){
   }
   zoomDt=dt; applyZoom();
   controls.update();
+  declutter();
   updateLabels();
 
   // HUD clock
