@@ -471,13 +471,19 @@ function toData(src,w,h){ if(!src) return null; const c=document.createElement('
   try{ return x.getImageData(0,0,c.width,c.height); }catch(e){ return null; } }
 const genCache={};
 const gen=(k,w=512)=>genCache[k+w]||(genCache[k+w]=StarTex.generate(k,w));
+/* sharp maps: big screens get 4096-wide HD maps from tex/hd/ (Solar System Scope 8K, scaled down), phones get 2048.
+   The old 1638 maps were stretched ~2.6× across a full-screen planet, which is what made them blurry. */
+const HD_W=Math.max(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)>=1400? 4096 : 2048;
+const HD_MAX={uranus:2048,neptune:2048};                       // these two only exist at 2K (and are smooth anyway)
+const hdW=k=>Math.min(HD_W,HD_MAX[k]||4096);
 async function textureFor(key,w){
   if(key==='venus') return {map:toData(gen('venus').map,w)};
-  const real=REAL_KEYS.has(key)? toData(await loadImage('tex/'+key+'.jpg'),w) : MOON_KEYS.has(key)? toData(await loadImage('tex/moons/'+key+'.jpg'),w) : null;
+  const hd=w>1638 && REAL_KEYS.has(key);
+  const real=REAL_KEYS.has(key)? toData(await loadImage((hd?'tex/hd/':'tex/')+key+'.jpg'),w) : MOON_KEYS.has(key)? toData(await loadImage('tex/moons/'+key+'.jpg'),w) : null;
   if(real&&key==='titan'){ const d=real.data; for(let i=0;i<d.length;i+=4){ const v=(d[i]+d[i+1]+d[i+2])/3; d[i]=200+v*.12; d[i+1]=135+v*.1; d[i+2]=58+v*.06; } } // seen through its orange haze
   if(real&&key==='phobos'){ const d=real.data; for(let i=0;i<d.length;i+=4){ d[i]=Math.min(255,d[i]*1.7); d[i+1]=Math.min(255,d[i+1]*1.7); d[i+2]=Math.min(255,d[i+2]*1.7); } }
   if(real){ const T={map:real};
-    if(key==='earth'){ T.clouds=toData(await loadImage('tex/earth_clouds.jpg'),w); T.night=toData(await loadImage('tex/earth_night.jpg'),w); }
+    if(key==='earth'){ T.clouds=toData(await loadImage((hd?'tex/hd/':'tex/')+'earth_clouds.jpg'),w); T.night=toData(await loadImage('tex/earth_night.jpg'),Math.min(w,2048)); }
     return T; }
   const G=gen(key); const T={map:toData(G.map,w)}; if(G.clouds) T.clouds=toData(G.clouds,w); if(G.night) T.night=toData(G.night,w); return T;
 }
@@ -639,14 +645,18 @@ function tlFrac(a){ if(a<=STOPS[0].a) return tlPos(0)*a/STOPS[0].a;
 /* ---------- the stage: the planet you're passing, full-bleed ---------- */
 const stage=$('stage');
 const layers=[0,1].map(()=>{ const el=document.createElement('div'); el.className='layer'; const c=document.createElement('canvas'); el.appendChild(c); stage.appendChild(el); return {el,cv:c,key:null,ready:false,D:0}; });
-const texCache={};
-const texOf=k=>texCache[k]||(texCache[k]=textureFor(k, REAL_KEYS.has(k)?1638:1024));
+/* HD maps are big in memory (4096×2048 ≈ 32 MB each once unpacked), so keep only the few planets around you */
+const texCache=new Map(), TEX_KEEP=4;
+const texOf=k=>{ let p=texCache.get(k); if(p){ texCache.delete(k); texCache.set(k,p); return p; }
+  p=textureFor(k, REAL_KEYS.has(k)?hdW(k):1024); texCache.set(k,p);
+  while(texCache.size>TEX_KEEP) texCache.delete(texCache.keys().next().value);
+  return p; };
 function stageGeom(){ const Wd=innerWidth;
   if(Wd<=820&&VH>500) return {D:Math.min(Wd*1.18,VH*.56),cx:Wd*.5,cy:VH*.28};      // phone portrait: planet up top, words below
   if(VH<=500) return {D:VH*1.2,cx:Wd*.72,cy:VH*.55};                                // phone landscape
   return {D:Math.min(VH*1.1,Wd*.62),cx:Wd*.7,cy:VH*.52}; }                          // desktop: cropped by the right edge
 async function paint(L,s){ L.key=s.key; L.ready=false; L.el.style.opacity=0; const g=stageGeom();
-  const D=g.D*(s.key==='saturn'?1.45:1), res=Math.min(1100,Math.round(D*Math.min(1.5,devicePixelRatio||1)));
+  const D=g.D*(s.key==='saturn'?1.45:1), res=Math.min(2048,Math.round(D*1.07*Math.min(2,devicePixelRatio||1)));   // ×1.07: the layer is scaled up to 1.07 as you pass, so draw that big and never stretch
   const o={...(CARD_OPTS[s.key]||{}),light:[-.55,.55,.63],ambient:.02};             // lit from the upper left: the Sun is behind you
   const ring=o.ring? await ringFor(s.key) : null; const T=await texOf(s.key);
   if(L.key!==s.key) return;
@@ -666,13 +676,21 @@ function updateStage(){ const ship=scrollY+SHIP();
   for(const x of stageList) if(!layers.some(L=>L.key===x.s.key)){ const L=layers.find(L=>!L.key); if(L) paint(L,x.s); }
   const g=stageGeom();
   for(const L of layers){ const x=stageList.find(q=>q.s.key===L.key); if(!x||!L.ready){ L.el.style.opacity=0; continue; }
-    const ad=Math.abs(x.d), o=1-sst(.12,.45,ad), sc=1.07-.12*Math.min(1,ad/.45);      // fades in, slow push-in as you pass
+    const ad=Math.abs(x.d), sc=1.07-.12*Math.min(1,ad/.45);                            // slow push-in as you pass
+    let o=1-sst(.12,.45,ad);                                                            // fades in
+    // close neighbours (Mercury–Venus–Earth–Mars) are both on stage at once: never show them on top of each other.
+    // The nearer one owns the stage; the hand-over is a quick dissolve at the halfway point.
+    const other=stageList.find(q=>q!==x); if(other){ const lead=Math.abs(other.d)-ad;        // >0: this one is nearer
+      o*=sst(-.025,.025,lead); }
     L.el.style.width=L.el.style.height=L.D+'px'; L.el.style.opacity=o.toFixed(3);
     L.el.style.transform=`translate3d(${(g.cx-L.D/2).toFixed(1)}px,${(g.cy-L.D/2+x.d*VH*.3).toFixed(1)}px,0) scale(${sc.toFixed(4)})`; }
   return stageList[0]; }
 /* textures for every stop load quietly in the background, so arriving at a planet never waits */
 async function preloadTex(){ const idle=()=>new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:400}));
-  for(const s of STOPS){ const T=await texOf(s.key);
+  // download every map now (small JPEGs), but unpack only the stops around you — unpacked HD maps are big
+  for(const s of STOPS) if(REAL_KEYS.has(s.key)) loadImage((hdW(s.key)>1638?'tex/hd/':'tex/')+s.key+'.jpg');
+  const here=Math.max(0,STOPS.findIndex(s=>s.a>=auNow()));
+  for(const s of STOPS.slice(Math.max(0,here-1),here+2)){ const T=await texOf(s.key);
     // resample the wrapping maps for the GPU now, in idle time, rather than at the moment the planet arrives
     if(T&&window.WebGLRenderingContext) for(const k of ['map','clouds','night']) if(T[k]){ await idle(); try{ GLGlobe.pot(T[k]); }catch(e){} }
     await new Promise(r=>setTimeout(r,60)); } }
@@ -706,7 +724,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) e.tar
 document.querySelectorAll('.say,.endnote,.fly').forEach(el=>io.observe(el));
 let sunG=null, sunGL=false, spinN=0;
 const SPIN_K=matchMedia('(prefers-reduced-motion: reduce)').matches?0:.35;   // turns per second = spin × this (Earth ≈ one turn a minute)
-async function initSun(){ const cv=$('sunDisk'); const T=await textureFor('sun',1638);
+async function initSun(){ const cv=$('sunDisk'); const T=await textureFor('sun',2048);
   const gg=GLGlobe.create(cv,{...CARD_OPTS.sun,tilt:.13});
   if(gg){ gg.setTex(T); gg.rot=.3; gg.spin=CARD_OPTS.sun.spin; gg.resetOrient(); gg.draw(); cv.classList.add('ready'); sunG=gg; sunGL=true; return; }
   const g=new Globe(cv,{...CARD_OPTS.sun,tilt:.13}); g.tex=T; g.rot=.3; g.draw(); cv.classList.add('ready'); sunG=g; }
