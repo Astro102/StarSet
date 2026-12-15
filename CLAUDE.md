@@ -51,6 +51,8 @@ Suraj is not a developer. Follow these rules every time:
   **Astro Lite** (`astro-lite.js`, rule-based, English/Hinglish/Hindi, works offline). Tools: show_body,
   find_in_sky, set_time, open_page. Pages expose `window.__starsetChat` hooks for it.
 - `globe.js` + `textures.js` — raw-WebGL planet globe (home hero, Moon phase). `planets.html` keeps its own copy.
+- `tex/hd/` — 4096-wide maps for the Planets page. Venus, Ceres, Pluto, Haumea, Makemake and Eris are baked once from
+  `textures.js` at 4096 (with 3 extra noise octaves for fine detail); Uranus/Neptune are 2K upscaled; Jupiter/Saturn lightly sharpened.
 - `skyglow.js` — `window.SkyGlow`: `load()` reads `tex/skyglow/sqm.png` (sky brightness map), `at(lat,lon)` →
   {sqm, bortle, nelm, source}, `tonight({lat,lon,sky,clouds})`, `clouds()` (Open-Meteo). Rebuild the map with
   `python tools/skyglow/build.py <NASA Black Marble 2016 grayscale image>` (Walker's law, calibrated to Mumbai ≈ Bortle 8–9).

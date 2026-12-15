@@ -487,10 +487,8 @@ const gen=(k,w=512)=>genCache[k+w]||(genCache[k+w]=StarTex.generate(k,w));
 /* sharp maps: big screens get 4096-wide HD maps from tex/hd/ (Solar System Scope 8K, scaled down), phones get 2048.
    The old 1638 maps were stretched ~2.6× across a full-screen planet, which is what made them blurry. */
 const HD_W=Math.max(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)>=1400? 4096 : 2048;
-const HD_MAX={uranus:2048,neptune:2048};                       // these two only exist at 2K (and are smooth anyway)
-const hdW=k=>Math.min(HD_W,HD_MAX[k]||4096);
+const hdW=k=>HD_W;   // every planet now has a 4096 map in tex/hd/ (Uranus/Neptune upscaled from 2K; Venus and the dwarf planets baked from textures.js at 4096)
 async function textureFor(key,w){
-  if(key==='venus') return {map:toData(gen('venus').map,w)};
   const hd=w>1638 && REAL_KEYS.has(key);
   const real=REAL_KEYS.has(key)? toData(await loadImage((hd?'tex/hd/':'tex/')+key+'.jpg'),w) : MOON_KEYS.has(key)? toData(await loadImage('tex/moons/'+key+'.jpg'),w) : null;
   if(real&&key==='titan'){ const d=real.data; for(let i=0;i<d.length;i+=4){ const v=(d[i]+d[i+1]+d[i+2])/3; d[i]=200+v*.12; d[i+1]=135+v*.1; d[i+2]=58+v*.06; } } // seen through its orange haze
@@ -516,7 +514,7 @@ const CARD_OPTS={ sun:{emissive:true,spin:.02}, mercury:{spin:.025}, venus:{atmo
   neptune:{tilt:-.5,spin:.05,atmo:[30,50,140]},
   phobos:{spin:.05}, io:{spin:.04}, europa:{spin:.03}, ganymede:{spin:.03}, titan:{spin:.02,atmo:[120,70,10]}, enceladus:{spin:.04}, miranda:{tilt:-1.5,spin:.04}, triton:{tilt:.3,spin:-.03,atmo:[30,30,40]},
   ceres:{spin:.06}, pluto:{tilt:-.3,spin:-.02}, eris:{spin:.015}, haumea:{spin:.16}, makemake:{spin:.04} };
-const REAL_KEYS=new Set(['sun','mercury','earth','moon','mars','jupiter','saturn','uranus','neptune']);
+const REAL_KEYS=new Set(['sun','mercury','venus','earth','moon','mars','ceres','jupiter','saturn','uranus','neptune','pluto','haumea','makemake','eris']);   // venus + dwarf planets: only HD files (baked); small sizes fall back to textures.js
 const MOON_KEYS=new Set(['io','ganymede','titan','triton','phobos','miranda']);
 
 const CARD_COL={haumea:'#d7d9dc',makemake:'#c98d62',eris:'#e6e6e2',mercury:'#a9a39b',venus:'#e3c27a',earth:'#4f8fd8',mars:'#c8643c',ceres:'#9a968f',jupiter:'#d6a77a',saturn:'#e6cf96',uranus:'#9fdbe3',neptune:'#4a6fe0',pluto:'#d8b48a'};
